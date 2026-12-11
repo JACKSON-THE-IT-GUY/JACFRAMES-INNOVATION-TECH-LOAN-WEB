@@ -1,0 +1,30 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #f1f5f9; color: #0f172a; font: 16px/1.5 system-ui, sans-serif; }
+header { background: #0f172a; color: white; }
+.header-content { max-width: 1100px; margin: auto; padding: 18px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+header h1 { font-size: 19px; margin: 0; }
+header p { color: #cbd5e1; margin: 0; font-size: 13px; }
+header a { color: white; }
+main { max-width: 1100px; padding: 20px; margin: auto; }
+section { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+h2 { font-size: 18px; margin: 0 0 10px; }
+p { margin: 8px 0; }
+code { overflow-wrap: anywhere; }
+.notice, #message { padding: 12px; border-radius: 8px; background: #fffbeb; color: #78350f; border: 1px solid #fcd34d; }
+#message { background: #fff1f2; color: #9f1239; border-color: #fda4af; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end; }
+label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+input, select, button { font: inherit; border: 1px solid #94a3b8; border-radius: 6px; padding: 8px 10px; min-width: 0; }
+button { background: #1d4ed8; color: white; border-color: #1d4ed8; cursor: pointer; }
+button:disabled { opacity: .5; cursor: wait; }
+button.secondary { background: white; color: #1e40af; }
+.section-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.loan { border-top: 1px solid #e2e8f0; padding: 12px 0; }
+.loan h3 { margin: 0; font-size: 15px; }
+.loan p { color: #475569; font-size: 14px; }
+.loan button { margin: 4px 8px 0 0; }
+.growth-row { display: grid; grid-template-columns: 90px 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
+.bar { min-height: 7px; background: #2563eb; border-radius: 3px; }
+.bar.repayment { background: #059669; }
+.bar-label { margin-top: 4px; }
+[hidden] { display: none !important; }
