@@ -145,13 +145,15 @@
     const principal = Number(form.elements.principal.value);
     const term = Number(form.elements.termWeeks.value);
     const tier = APP_CONFIG.weeklyRates[term];
-    if (!Number.isFinite(principal) || principal <= 0 || !tier) {
-      $("applicationPreview").textContent = "Enter an amount to see the total due.";
-      return;
-    }
-    const cents = Math.round(principal * 100);
+    const cents = Number.isFinite(principal) && principal > 0 ? Math.round(principal * 100) : 0;
+    if (!tier) return;
     const interest = Math.round(cents * tier.ratePercent / 100);
-    $("applicationPreview").textContent = `Interest: ${money(interest / 100)}. Total due: ${money((cents + interest) / 100)} after ${term} week${term === 1 ? "" : "s"}.`;
+    $("previewRate").textContent = `${tier.ratePercent}%`;
+    $("previewInterest").textContent = money(interest / 100);
+    $("previewTotal").textContent = money((cents + interest) / 100);
+    $("previewDueDate").textContent = cents > 0
+      ? `Approximately ${new Date(Date.now() + tier.days * 86400000).toLocaleDateString()}`
+      : "-";
   }
 
   function countdown(dueAt) {

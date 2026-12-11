@@ -18,30 +18,42 @@
   <main>
     <p class="notice">Test mode: do not enter real borrower information until the connection has been verified.</p>
     <section id="applicationSection">
-      <h2>Apply for a loan</h2>
+      <h2>New Student Loan Entry</h2>
       <p>No sign-in is needed. The application is automatically recorded as approved, and the repayment countdown starts when you submit it. Submission does not itself transfer money.</p>
       <p>You cannot view your loan history here without an account. If you have applied before, contact the administrator.</p>
-      <form id="applicationForm" class="form-grid">
-        <label>Full name<input name="fullName" maxlength="200" required /></label>
-        <label>Student number<input name="studentNumber" maxlength="100" required /></label>
-        <label>Phone<input name="phone" type="tel" maxlength="50" required /></label>
-        <label>Room / hostel<input name="roomNumber" maxlength="100" required /></label>
-        <label>Sponsorship
-          <select name="sponsorshipStatus"><option>HELSB</option><option>Self-Sponsored</option><option>Other</option></select>
-        </label>
-        <label>Year of study
-          <select name="yearOfStudy"><option>Year 1</option><option>Year 2</option><option>Year 3</option><option>Year 4</option><option>Year 5</option></select>
-        </label>
-        <label>Principal (ZMW)<input name="principal" type="number" min="0.01" max="100000000" step="0.01" required /></label>
-        <label>Duration
-          <select name="termWeeks">
-            <option value="1">1 week (12%)</option>
-            <option value="2">2 weeks (25%)</option>
-            <option value="3">3 weeks (30%)</option>
-            <option value="4">4 weeks (40%)</option>
-          </select>
-        </label>
-        <p id="applicationPreview" aria-live="polite">Enter an amount to see the total due.</p>
+      <form id="applicationForm" class="application-form">
+        <label>Full Name<input name="fullName" maxlength="200" placeholder="e.g. Mutale Banda" required /></label>
+        <div class="application-row two-columns">
+          <label>Student Number<input name="studentNumber" maxlength="100" placeholder="e.g. 202304192" required /></label>
+          <label>Phone Number<input name="phone" type="tel" maxlength="50" placeholder="e.g. 0977000111" required /></label>
+        </div>
+        <div class="application-row three-columns">
+          <label>Room / Hostel<input name="roomNumber" maxlength="100" placeholder="e.g. B4-12" required /></label>
+          <label>Sponsorship
+            <select name="sponsorshipStatus"><option>HELSB</option><option>Self-Sponsored</option><option>Other</option></select>
+          </label>
+          <label>Year of Study
+            <select name="yearOfStudy"><option>Year 1</option><option>Year 2</option><option>Year 3</option><option>Year 4</option><option>Year 5</option></select>
+          </label>
+        </div>
+        <div class="application-row three-columns">
+          <label>Principal (ZMW)<input name="principal" type="number" min="0.01" max="100000000" step="0.01" placeholder="1000" required /></label>
+          <label>Duration (Weeks)
+            <select name="termWeeks">
+              <option value="1">1 Week (12%)</option>
+              <option value="2" selected>2 Weeks (25%)</option>
+              <option value="3">3 Weeks (30%)</option>
+              <option value="4">4 Weeks (40%)</option>
+            </select>
+          </label>
+          <label>Start Date<input type="text" value="On submission" readonly /></label>
+        </div>
+        <div id="applicationPreview" class="application-preview" aria-live="polite">
+          <div><span>Flat Interest Rate:</span><strong id="previewRate">25%</strong></div>
+          <div><span>Interest Charge:</span><strong id="previewInterest">K0.00</strong></div>
+          <div><span>Total Payable:</span><strong id="previewTotal">K0.00</strong></div>
+          <div><span>Due Date:</span><strong id="previewDueDate">-</strong></div>
+        </div>
         <label><span><input name="confirmTerms" type="checkbox" required /> I understand the total and that the countdown starts immediately.</span></label>
         <button type="submit">Submit application</button>
       </form>

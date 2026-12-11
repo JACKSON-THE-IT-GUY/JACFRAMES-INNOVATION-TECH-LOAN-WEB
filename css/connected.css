@@ -13,6 +13,16 @@ code { overflow-wrap: anywhere; }
 .notice, #message { padding: 12px; border-radius: 8px; background: #fffbeb; color: #78350f; border: 1px solid #fcd34d; }
 #message { background: #fff1f2; color: #9f1239; border-color: #fda4af; }
 .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end; }
+.application-form { max-width: 640px; display: grid; gap: 16px; margin-top: 16px; }
+.application-row { display: grid; gap: 12px; }
+.application-preview { padding: 14px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; font-size: 14px; }
+.application-preview div { display: flex; justify-content: space-between; gap: 12px; }
+.application-preview span { color: #475569; }
+.application-preview div:nth-child(3) strong { color: #1d4ed8; }
+@media (min-width: 640px) {
+  .application-row.two-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .application-row.three-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
 input, select, button { font: inherit; border: 1px solid #94a3b8; border-radius: 6px; padding: 8px 10px; min-width: 0; }
 button { background: #1d4ed8; color: white; border-color: #1d4ed8; cursor: pointer; }
