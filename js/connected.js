@@ -1,7 +1,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
-  const state = { credential: "", identity: null, loans: [], pending: null, busy: false, generation: 0 };
-  const privateSections = ["identity", "applicationSection", "loansSection", "repaymentSection", "growthSection", "linkSection"];
+  const state = { credential: "", identity: null, loans: [], pending: null, application: null, busy: false, generation: 0 };
+  const privateSections = ["identity", "loansSection", "repaymentSection", "growthSection", "linkSection"];
   const errors = {
     UNAUTHENTICATED: "Your Google sign-in has expired or could not be verified. Sign in again.",
     FORBIDDEN: "This account is not authorized for that action.",
@@ -9,6 +9,7 @@
     INVALID_STATE: "The loan has already changed. Refresh the list before trying again.",
     OVERPAYMENT: "The payment is greater than the outstanding balance.",
     ALREADY_LINKED: "That student number or Google subject is already linked.",
+    STUDENT_EXISTS: "This student number is already recorded. Contact the administrator before applying again.",
     REQUEST_CONFLICT: "This request ID was already used for different details.",
     INVALID_SHEET: "The spreadsheet has an invalid or ambiguous configuration. Contact the administrator.",
     NOT_CONFIGURED: "The backend has not been configured.",
@@ -25,14 +26,12 @@
 
   function clearPrivateView() {
     privateSections.forEach((id) => { $(id).hidden = true; });
-    $("startSection").hidden = false;
     $("identitySubject").textContent = "";
     $("identityDescription").textContent = "";
     $("loansContent").replaceChildren();
     $("growthContent").replaceChildren();
     $("repaymentForm").reset();
     $("linkForm").reset();
-    $("applicationForm").reset();
     state.loans = [];
   }
 
@@ -63,14 +62,14 @@
     }
   }
 
-  async function api(action, data = {}) {
+  async function api(action, data = {}, anonymous = false) {
     const url = backendUrl();
-    if (!url || !state.credential) throw new Error("NOT_CONFIGURED");
+    if (!url || (!anonymous && !state.credential)) throw new Error("NOT_CONFIGURED");
     const response = await fetch(url, {
       method: "POST",
       credentials: "omit",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ credential: state.credential, action, ...data })
+      body: JSON.stringify({ ...(anonymous ? {} : { credential: state.credential }), action, ...data })
     });
     if (!response.ok) throw new Error("NETWORK_ERROR");
     const result = await response.json();
@@ -139,6 +138,20 @@
 
   function money(value) {
     return "K" + Number(value).toLocaleString("en-ZM", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function updateApplicationPreview() {
+    const form = $("applicationForm");
+    const principal = Number(form.elements.principal.value);
+    const term = Number(form.elements.termWeeks.value);
+    const tier = APP_CONFIG.weeklyRates[term];
+    if (!Number.isFinite(principal) || principal <= 0 || !tier) {
+      $("applicationPreview").textContent = "Enter an amount to see the total due.";
+      return;
+    }
+    const cents = Math.round(principal * 100);
+    const interest = Math.round(cents * tier.ratePercent / 100);
+    $("applicationPreview").textContent = `Interest: ${money(interest / 100)}. Total due: ${money((cents + interest) / 100)} after ${term} week${term === 1 ? "" : "s"}.`;
   }
 
   function countdown(dueAt) {
@@ -279,8 +292,6 @@
       $("googleSignIn").hidden = true;
       $("signOut").hidden = false;
       $("connectionStatus").textContent = "Signed in.";
-      $("applicationSection").hidden = !identity.borrower;
-      $("startSection").hidden = !!identity.borrower;
       $("loansSection").hidden = !identity.admin && !identity.borrower;
       $("loansTitle").textContent = identity.admin ? "Loan ledger" : "Your loans";
       ["repaymentSection", "growthSection", "linkSection"].forEach((id) => { $(id).hidden = !identity.admin; });
@@ -304,12 +315,43 @@
     event.preventDefault();
     perform(async (generation) => {
       const form = event.target;
-      await mutation("apply", { principal: Number(form.elements.principal.value), termWeeks: Number(form.elements.termWeeks.value) });
+      const data = Object.fromEntries(new FormData(form).entries());
+      delete data.confirmTerms;
+      Object.keys(data).forEach((key) => { data[key] = data[key].trim(); });
+      data.principal = Number(data.principal);
+      data.termWeeks = Number(data.termWeeks);
+      const fingerprint = JSON.stringify(data);
+      if (state.application && state.application.fingerprint !== fingerprint) throw new Error("PENDING_APPLICATION");
+      if (!state.application) {
+        if (!crypto.randomUUID) throw new Error("CRYPTO_UNAVAILABLE");
+        state.application = { fingerprint, requestId: crypto.randomUUID() };
+      }
+      let result;
+      try {
+        result = await api("applyAnonymous", { ...data, requestId: state.application.requestId }, true);
+      } catch (error) {
+        if (["INVALID_INPUT", "STUDENT_EXISTS", "REQUEST_CONFLICT"].includes(error.message)) state.application = null;
+        if (error.message === "NETWORK_ERROR" || error instanceof TypeError || error instanceof SyntaxError || error.message === "INTERNAL_ERROR") throw new Error("UNCERTAIN_APPLICATION");
+        throw error;
+      }
       if (generation !== state.generation) return;
+      state.application = null;
       form.reset();
-      await refreshAfterWrite(generation);
+      updateApplicationPreview();
+      const container = $("applicationResult");
+      container.replaceChildren(
+        text("p", `Application recorded. Reference: ${result.loanId}. Total due: ${money(result.totalDue)}.`),
+        text("p", `Due: ${new Date(result.dueAt).toLocaleString()}.`),
+        text("p", countdown(result.dueAt))
+      );
+      container.lastChild.dataset.dueAt = result.dueAt;
+      container.hidden = false;
     });
   });
+  errors.UNCERTAIN_APPLICATION = "The result is uncertain. Retry with exactly the same details without refreshing, or contact the administrator before trying again.";
+  errors.PENDING_APPLICATION = "A previous submission has an uncertain outcome. Retry with the same details, or contact the administrator.";
+  $("applicationForm").addEventListener("input", updateApplicationPreview);
+  $("applicationForm").addEventListener("change", updateApplicationPreview);
   $("repaymentForm").addEventListener("submit", (event) => {
     event.preventDefault();
     perform(async (generation) => {

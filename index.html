@@ -17,14 +17,38 @@
   </header>
   <main>
     <p class="notice">Test mode: do not enter real borrower information until the connection has been verified.</p>
-    <section id="startSection">
+    <section id="applicationSection">
       <h2>Apply for a loan</h2>
-      <p>Sign in with Google to get started. An administrator must link your Google account to your student number before you can submit an application.</p>
-      <p>After signing in, give the administrator your displayed Google subject through a trusted channel. Your repayment countdown starts only after approval.</p>
-      <a class="button-link" href="#accountAccess">Sign in to apply</a>
+      <p>No sign-in is needed. The application is automatically recorded as approved, and the repayment countdown starts when you submit it. Submission does not itself transfer money.</p>
+      <p>You cannot view your loan history here without an account. If you have applied before, contact the administrator.</p>
+      <form id="applicationForm" class="form-grid">
+        <label>Full name<input name="fullName" maxlength="200" required /></label>
+        <label>Student number<input name="studentNumber" maxlength="100" required /></label>
+        <label>Phone<input name="phone" type="tel" maxlength="50" required /></label>
+        <label>Room / hostel<input name="roomNumber" maxlength="100" required /></label>
+        <label>Sponsorship
+          <select name="sponsorshipStatus"><option>HELSB</option><option>Self-Sponsored</option><option>Other</option></select>
+        </label>
+        <label>Year of study
+          <select name="yearOfStudy"><option>Year 1</option><option>Year 2</option><option>Year 3</option><option>Year 4</option><option>Year 5</option></select>
+        </label>
+        <label>Principal (ZMW)<input name="principal" type="number" min="0.01" max="100000000" step="0.01" required /></label>
+        <label>Duration
+          <select name="termWeeks">
+            <option value="1">1 week (12%)</option>
+            <option value="2">2 weeks (25%)</option>
+            <option value="3">3 weeks (30%)</option>
+            <option value="4">4 weeks (40%)</option>
+          </select>
+        </label>
+        <p id="applicationPreview" aria-live="polite">Enter an amount to see the total due.</p>
+        <label><span><input name="confirmTerms" type="checkbox" required /> I understand the total and that the countdown starts immediately.</span></label>
+        <button type="submit">Submit application</button>
+      </form>
+      <div id="applicationResult" role="status" hidden></div>
     </section>
     <section id="accountAccess">
-      <h2>Account access</h2>
+      <h2>Administrator sign-in</h2>
       <p id="connectionStatus" role="status">Checking connection configuration...</p>
       <div id="googleSignIn"></div>
       <button id="signOut" type="button" hidden>Sign out</button>
@@ -34,25 +58,6 @@
       </div>
     </section>
     <p id="message" role="alert" hidden></p>
-
-    <section id="applicationSection" hidden>
-      <h2>Apply for a loan</h2>
-      <p>Repayment time starts only when an administrator approves the application.</p>
-      <form id="applicationForm" class="form-grid">
-        <label>Principal (ZMW)
-          <input name="principal" type="number" min="0.01" max="100000000" step="0.01" required />
-        </label>
-        <label>Duration
-          <select name="termWeeks">
-            <option value="1">1 week (12%)</option>
-            <option value="2">2 weeks (25%)</option>
-            <option value="3">3 weeks (30%)</option>
-            <option value="4">4 weeks (40%)</option>
-          </select>
-        </label>
-        <button type="submit">Submit application</button>
-      </form>
-    </section>
 
     <section id="loansSection" hidden>
       <div class="section-header">
