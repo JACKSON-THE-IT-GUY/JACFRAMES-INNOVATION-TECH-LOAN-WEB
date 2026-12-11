@@ -25,6 +25,7 @@
 
   function clearPrivateView() {
     privateSections.forEach((id) => { $(id).hidden = true; });
+    $("startSection").hidden = false;
     $("identitySubject").textContent = "";
     $("identityDescription").textContent = "";
     $("loansContent").replaceChildren();
@@ -279,6 +280,7 @@
       $("signOut").hidden = false;
       $("connectionStatus").textContent = "Signed in.";
       $("applicationSection").hidden = !identity.borrower;
+      $("startSection").hidden = !!identity.borrower;
       $("loansSection").hidden = !identity.admin && !identity.borrower;
       $("loansTitle").textContent = identity.admin ? "Loan ledger" : "Your loans";
       ["repaymentSection", "growthSection", "linkSection"].forEach((id) => { $(id).hidden = !identity.admin; });
