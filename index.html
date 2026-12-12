@@ -53,9 +53,10 @@
         </div>
         <p class="application-notice"><strong>Before you apply:</strong> Your application will be reviewed. The repayment countdown begins when it is confirmed. Submitting does not transfer money.</p>
         <p id="message" role="alert" hidden></p>
-        <form id="applicationForm" class="application-form" data-workflow-version="2">
+        <form id="applicationForm" class="application-form" data-workflow-version="3">
           <div class="form-heading"><span>01</span><div><h3>Personal details</h3><p>Tell us a little about yourself.</p></div></div>
           <label>Full Name<input name="fullName" maxlength="200" placeholder="e.g. Mutale Banda" autocomplete="name" required /></label>
+          <label>Google Email (not verified)<input name="googleEmail" type="email" maxlength="254" placeholder="e.g. student@gmail.com" autocomplete="email" required /></label>
           <div class="application-row two-columns">
             <label>Student Number<input name="studentNumber" maxlength="100" placeholder="e.g. 202304192" required /></label>
             <label>Phone Number<input name="phone" type="tel" maxlength="50" placeholder="e.g. 0977000111" autocomplete="tel" required /></label>

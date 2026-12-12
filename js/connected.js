@@ -214,7 +214,7 @@
     }
   }
 
-  if ($("applicationForm").dataset.workflowVersion !== "2") {
+  if ($("applicationForm").dataset.workflowVersion !== "3") {
     $("applicationForm").querySelector('button[type="submit"]').disabled = true;
     showMessage("The application page is out of date. Reload it before applying.");
     return;
@@ -238,7 +238,7 @@
       }
       let result;
       try {
-        result = await api("applyAnonymous", { ...data, requestId: state.application.requestId, workflowVersion: 2 }, true);
+        result = await api("applyAnonymous", { ...data, requestId: state.application.requestId, workflowVersion: 3 }, true);
       } catch (error) {
         if (["INVALID_INPUT", "STUDENT_EXISTS", "REQUEST_CONFLICT", "CLIENT_UPDATE_REQUIRED"].includes(error.message)) state.application = null;
         if (error.message === "NETWORK_ERROR" || error instanceof TypeError || error instanceof SyntaxError || error.message === "INTERNAL_ERROR") throw new Error("UNCERTAIN_APPLICATION");
