@@ -3,75 +3,117 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Loan Account - JACFRAMES</title>
+  <meta name="theme-color" content="#122b27" />
+  <title>Student loans | JACFRAMES</title>
   <link rel="stylesheet" href="css/connected.css" />
 </head>
 <body>
-  <header>
+  <header class="site-header">
     <div class="header-content">
-      <div>
-        <h1>JACFRAMES INNOVATION &amp; TECH</h1>
-        <p>Loan account</p>
-      </div>
+      <a class="brand" href="#top" aria-label="JACFRAMES home">
+        <span class="brand-mark" aria-hidden="true">J<span>.</span></span>
+        <span class="brand-copy"><strong>JACFRAMES</strong><small>INNOVATION &amp; TECH</small></span>
+      </a>
+      <nav class="header-nav" aria-label="Main navigation">
+        <a href="#applicationSection">Apply for a loan</a>
+        <a href="#accountAccess" class="nav-admin">Admin sign in <span aria-hidden="true">↗</span></a>
+      </nav>
     </div>
   </header>
-  <main>
-    <p class="notice">Test mode: do not enter real borrower information until the connection has been verified.</p>
-    <section id="applicationSection">
-      <h2>New Student Loan Entry</h2>
-      <p>No sign-in is needed. The application is automatically recorded as approved, and the repayment countdown starts when you submit it. Submission does not itself transfer money.</p>
-      <p>You cannot view your loan history here without an account. If you have applied before, contact the administrator.</p>
-      <form id="applicationForm" class="application-form">
-        <label>Full Name<input name="fullName" maxlength="200" placeholder="e.g. Mutale Banda" required /></label>
-        <div class="application-row two-columns">
-          <label>Student Number<input name="studentNumber" maxlength="100" placeholder="e.g. 202304192" required /></label>
-          <label>Phone Number<input name="phone" type="tel" maxlength="50" placeholder="e.g. 0977000111" required /></label>
+  <main id="top">
+    <p class="notice"><span class="notice-tag">TEST MODE</span> Do not enter real borrower information until the connection has been verified.</p>
+
+    <div class="application-layout">
+      <aside class="intro">
+        <p class="eyebrow"><span class="eyebrow-line"></span> STUDENT LOANS <span class="eyebrow-dot">/</span> ZAMBIA</p>
+        <h1>A little clarity<br /><em>goes a long way.</em></h1>
+        <p class="intro-copy">A straightforward way to see your loan terms and make an application. Start with the details, and know what is due before you submit.</p>
+        <a class="intro-cta" href="#applicationSection">Start your application <span aria-hidden="true">↗</span></a>
+        <div class="intro-divider"></div>
+        <p class="intro-label">HOW IT WORKS</p>
+        <ol class="steps">
+          <li><span class="step-number">01</span><div><strong>Tell us about yourself</strong><p>Enter your student and contact details.</p></div></li>
+          <li><span class="step-number">02</span><div><strong>Choose your terms</strong><p>Pick an amount and a 1–4 week duration.</p></div></li>
+          <li><span class="step-number">03</span><div><strong>Review and submit</strong><p>Your repayment countdown begins on submission.</p></div></li>
+        </ol>
+        <div class="intro-note">
+          <span class="note-icon" aria-hidden="true">i</span>
+          <p>Already applied? Contact the administrator. This form does not provide access to loan history.</p>
         </div>
-        <div class="application-row three-columns">
-          <label>Room / Hostel<input name="roomNumber" maxlength="100" placeholder="e.g. B4-12" required /></label>
-          <label>Sponsorship
-            <select name="sponsorshipStatus"><option>HELSB</option><option>Self-Sponsored</option><option>Other</option></select>
-          </label>
-          <label>Year of Study
-            <select name="yearOfStudy"><option>Year 1</option><option>Year 2</option><option>Year 3</option><option>Year 4</option><option>Year 5</option></select>
-          </label>
+      </aside>
+
+      <section id="applicationSection" class="application-card">
+        <div class="card-heading">
+          <div>
+            <p class="section-kicker">GET STARTED <span>/</span> 01</p>
+            <h2>New Student Loan Entry</h2>
+            <p>No sign-in needed. Fill in your details and review your terms below.</p>
+          </div>
+          <span class="card-badge">APPLICATION</span>
         </div>
-        <div class="application-row three-columns">
-          <label>Principal (ZMW)<input name="principal" type="number" min="0.01" max="100000000" step="0.01" placeholder="1000" required /></label>
-          <label>Duration (Weeks)
-            <select name="termWeeks">
-              <option value="1">1 Week (12%)</option>
-              <option value="2" selected>2 Weeks (25%)</option>
-              <option value="3">3 Weeks (30%)</option>
-              <option value="4">4 Weeks (40%)</option>
-            </select>
-          </label>
-          <label>Start Date<input type="text" value="On submission" readonly /></label>
+        <p class="application-notice"><strong>Before you apply:</strong> Your application is automatically recorded as approved, and your repayment countdown starts on submission. Submitting does not transfer money.</p>
+        <p id="message" role="alert" hidden></p>
+        <form id="applicationForm" class="application-form">
+          <div class="form-heading"><span>01</span><div><h3>Personal details</h3><p>Tell us a little about yourself.</p></div></div>
+          <label>Full Name<input name="fullName" maxlength="200" placeholder="e.g. Mutale Banda" autocomplete="name" required /></label>
+          <div class="application-row two-columns">
+            <label>Student Number<input name="studentNumber" maxlength="100" placeholder="e.g. 202304192" required /></label>
+            <label>Phone Number<input name="phone" type="tel" maxlength="50" placeholder="e.g. 0977000111" autocomplete="tel" required /></label>
+          </div>
+          <div class="application-row three-columns">
+            <label>Room / Hostel<input name="roomNumber" maxlength="100" placeholder="e.g. B4-12" required /></label>
+            <label>Sponsorship
+              <select name="sponsorshipStatus"><option>HELSB</option><option>Self-Sponsored</option><option>Other</option></select>
+            </label>
+            <label>Year of Study
+              <select name="yearOfStudy"><option>Year 1</option><option>Year 2</option><option>Year 3</option><option>Year 4</option><option>Year 5</option></select>
+            </label>
+          </div>
+          <div class="form-heading terms-heading"><span>02</span><div><h3>Loan details</h3><p>Choose an amount and duration.</p></div></div>
+          <div class="application-row three-columns">
+            <label>Principal (ZMW)<input name="principal" type="number" min="0.01" max="100000000" step="0.01" placeholder="1000" required /></label>
+            <label>Duration (Weeks)
+              <select name="termWeeks">
+                <option value="1">1 Week (12%)</option>
+                <option value="2" selected>2 Weeks (25%)</option>
+                <option value="3">3 Weeks (30%)</option>
+                <option value="4">4 Weeks (40%)</option>
+              </select>
+            </label>
+            <label>Start Date<input type="text" value="On submission" readonly /></label>
+          </div>
+          <div id="applicationPreview" class="application-preview" aria-live="polite">
+            <div class="preview-heading"><span>YOUR LOAN SUMMARY</span><span class="preview-currency">ZMW</span></div>
+            <div class="preview-row"><span>Flat interest rate</span><strong id="previewRate">25%</strong></div>
+            <div class="preview-row"><span>Interest charge</span><strong id="previewInterest">K0.00</strong></div>
+            <div class="preview-row"><span>Due date</span><strong id="previewDueDate">-</strong></div>
+            <div class="preview-row preview-total"><span>Total payable</span><strong id="previewTotal">K0.00</strong></div>
+          </div>
+          <label class="terms-confirm"><input name="confirmTerms" type="checkbox" required /><span>I understand the total and that the countdown starts immediately.</span></label>
+          <button type="submit" class="submit-button"><span>Submit application</span><span aria-hidden="true">↗</span></button>
+          <p class="form-footnote">Please review your details before submitting.</p>
+        </form>
+        <div id="applicationResult" role="status" hidden></div>
+      </section>
+    </div>
+
+    <section id="accountAccess" class="admin-access">
+      <div>
+        <p class="section-kicker">MANAGEMENT PORTAL</p>
+        <h2>Administrator sign-in</h2>
+        <p id="connectionStatus" role="status">Checking connection configuration...</p>
+      </div>
+      <div class="admin-signin">
+        <div id="googleSignIn"></div>
+        <button id="signOut" type="button" class="secondary" hidden>Sign out</button>
+        <div id="identity" hidden>
+          <p id="identityDescription"></p>
+          <p>Your Google subject: <code id="identitySubject"></code></p>
         </div>
-        <div id="applicationPreview" class="application-preview" aria-live="polite">
-          <div><span>Flat Interest Rate:</span><strong id="previewRate">25%</strong></div>
-          <div><span>Interest Charge:</span><strong id="previewInterest">K0.00</strong></div>
-          <div><span>Total Payable:</span><strong id="previewTotal">K0.00</strong></div>
-          <div><span>Due Date:</span><strong id="previewDueDate">-</strong></div>
-        </div>
-        <label><span><input name="confirmTerms" type="checkbox" required /> I understand the total and that the countdown starts immediately.</span></label>
-        <button type="submit">Submit application</button>
-      </form>
-      <div id="applicationResult" role="status" hidden></div>
-    </section>
-    <section id="accountAccess">
-      <h2>Administrator sign-in</h2>
-      <p id="connectionStatus" role="status">Checking connection configuration...</p>
-      <div id="googleSignIn"></div>
-      <button id="signOut" type="button" hidden>Sign out</button>
-      <div id="identity" hidden>
-        <p id="identityDescription"></p>
-        <p>Your Google subject: <code id="identitySubject"></code></p>
       </div>
     </section>
-    <p id="message" role="alert" hidden></p>
 
-    <section id="loansSection" hidden>
+    <section id="loansSection" class="admin-panel" hidden>
       <div class="section-header">
         <h2 id="loansTitle">Loans</h2>
         <button type="button" id="refreshLoans">Refresh</button>
@@ -79,7 +121,7 @@
       <div id="loansContent"></div>
     </section>
 
-    <section id="repaymentSection" hidden>
+    <section id="repaymentSection" class="admin-panel" hidden>
       <h2>Record repayment</h2>
       <form id="repaymentForm" class="form-grid">
         <label>Loan
@@ -92,13 +134,13 @@
       </form>
     </section>
 
-    <section id="growthSection" hidden>
+    <section id="growthSection" class="admin-panel" hidden>
       <h2>Weekly business activity</h2>
       <p>Approved principal and repayments, not profit. Weeks start on Monday (UTC).</p>
       <div id="growthContent"></div>
     </section>
 
-    <section id="linkSection" hidden>
+    <section id="linkSection" class="admin-panel" hidden>
       <h2>Link borrower</h2>
       <p>Verify the student's Google subject and student number before linking them.</p>
       <form id="linkForm" class="form-grid">
@@ -114,6 +156,10 @@
       </form>
     </section>
   </main>
+  <footer class="site-footer">
+    <span>JACFRAMES <span>INNOVATION &amp; TECH</span></span>
+    <span>Student loan application <span class="footer-divider">/</span> Test environment</span>
+  </footer>
   <script src="js/config.js"></script>
   <script src="js/connected.js"></script>
 </body>
