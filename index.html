@@ -16,7 +16,7 @@
       </a>
       <nav class="header-nav" aria-label="Main navigation">
         <a href="#applicationSection">Apply for a loan</a>
-        <a href="#accountAccess" class="nav-admin">Admin sign in <span aria-hidden="true">↗</span></a>
+        <a href="#accountAccess" class="nav-admin">Borrower sign in <span aria-hidden="true">↗</span></a>
       </nav>
     </div>
   </header>
@@ -34,7 +34,7 @@
         <ol class="steps">
           <li><span class="step-number">01</span><div><strong>Tell us about yourself</strong><p>Enter your student and contact details.</p></div></li>
           <li><span class="step-number">02</span><div><strong>Choose your terms</strong><p>Pick an amount and a 1–4 week duration.</p></div></li>
-          <li><span class="step-number">03</span><div><strong>Review and submit</strong><p>Your repayment countdown begins on submission.</p></div></li>
+          <li><span class="step-number">03</span><div><strong>Review and submit</strong><p>Your application awaits confirmation before the repayment countdown begins.</p></div></li>
         </ol>
         <div class="intro-note">
           <span class="note-icon" aria-hidden="true">i</span>
@@ -51,9 +51,9 @@
           </div>
           <span class="card-badge">APPLICATION</span>
         </div>
-        <p class="application-notice"><strong>Before you apply:</strong> Your application is automatically recorded as approved, and your repayment countdown starts on submission. Submitting does not transfer money.</p>
+        <p class="application-notice"><strong>Before you apply:</strong> Your application will be reviewed. The repayment countdown begins when it is confirmed. Submitting does not transfer money.</p>
         <p id="message" role="alert" hidden></p>
-        <form id="applicationForm" class="application-form">
+        <form id="applicationForm" class="application-form" data-workflow-version="2">
           <div class="form-heading"><span>01</span><div><h3>Personal details</h3><p>Tell us a little about yourself.</p></div></div>
           <label>Full Name<input name="fullName" maxlength="200" placeholder="e.g. Mutale Banda" autocomplete="name" required /></label>
           <div class="application-row two-columns">
@@ -80,16 +80,16 @@
                 <option value="4">4 Weeks (40%)</option>
               </select>
             </label>
-            <label>Start Date<input type="text" value="On submission" readonly /></label>
+            <label>Start Date<input type="text" value="On confirmation" readonly /></label>
           </div>
           <div id="applicationPreview" class="application-preview" aria-live="polite">
             <div class="preview-heading"><span>YOUR LOAN SUMMARY</span><span class="preview-currency">ZMW</span></div>
             <div class="preview-row"><span>Flat interest rate</span><strong id="previewRate">25%</strong></div>
             <div class="preview-row"><span>Interest charge</span><strong id="previewInterest">K0.00</strong></div>
-            <div class="preview-row"><span>Due date</span><strong id="previewDueDate">-</strong></div>
+            <div class="preview-row"><span>Due date</span><strong id="previewDueDate">Set on confirmation</strong></div>
             <div class="preview-row preview-total"><span>Total payable</span><strong id="previewTotal">K0.00</strong></div>
           </div>
-          <label class="terms-confirm"><input name="confirmTerms" type="checkbox" required /><span>I understand the total and that the countdown starts immediately.</span></label>
+          <label class="terms-confirm"><input name="confirmTerms" type="checkbox" required /><span>I understand the total and that the countdown starts when the loan is confirmed.</span></label>
           <button type="submit" class="submit-button"><span>Submit application</span><span aria-hidden="true">↗</span></button>
           <p class="form-footnote">Please review your details before submitting.</p>
         </form>
@@ -99,8 +99,9 @@
 
     <section id="accountAccess" class="admin-access">
       <div>
-        <p class="section-kicker">MANAGEMENT PORTAL</p>
-        <h2>Administrator sign-in</h2>
+        <p class="section-kicker">BORROWER ACCOUNT</p>
+        <h2>Borrower sign-in</h2>
+        <p>Loan history is available only for linked accounts. Contact the administrator to link your account.</p>
         <p id="connectionStatus" role="status">Checking connection configuration...</p>
       </div>
       <div class="admin-signin">
@@ -121,40 +122,6 @@
       <div id="loansContent"></div>
     </section>
 
-    <section id="repaymentSection" class="admin-panel" hidden>
-      <h2>Record repayment</h2>
-      <form id="repaymentForm" class="form-grid">
-        <label>Loan
-          <select name="loanId" required></select>
-        </label>
-        <label>Amount (ZMW)
-          <input name="amount" type="number" min="0.01" max="100000000" step="0.01" required />
-        </label>
-        <button type="submit">Record payment</button>
-      </form>
-    </section>
-
-    <section id="growthSection" class="admin-panel" hidden>
-      <h2>Weekly business activity</h2>
-      <p>Approved principal and repayments, not profit. Weeks start on Monday (UTC).</p>
-      <div id="growthContent"></div>
-    </section>
-
-    <section id="linkSection" class="admin-panel" hidden>
-      <h2>Link borrower</h2>
-      <p>Verify the student's Google subject and student number before linking them.</p>
-      <form id="linkForm" class="form-grid">
-        <label>Student number<input name="studentNumber" maxlength="100" required /></label>
-        <label>Google subject<input name="subject" inputmode="numeric" maxlength="255" required /></label>
-        <label>Google email<input name="email" type="email" maxlength="254" required /></label>
-        <label>Full name<input name="fullName" maxlength="200" required /></label>
-        <label>Phone<input name="phone" maxlength="50" required /></label>
-        <label>Room / hostel<input name="roomNumber" maxlength="100" required /></label>
-        <label>Sponsorship<input name="sponsorshipStatus" maxlength="100" required /></label>
-        <label>Year of study<input name="yearOfStudy" maxlength="50" required /></label>
-        <button type="submit">Link borrower</button>
-      </form>
-    </section>
   </main>
   <footer class="site-footer">
     <span>JACFRAMES <span>INNOVATION &amp; TECH</span></span>
