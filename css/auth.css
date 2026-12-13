@@ -21,6 +21,17 @@ body {
 .auth-links button { padding: 0; border: 0; background: none; color: var(--green); font-size: 12px; font-weight: 700; cursor: pointer; }
 .auth-guest { display: inline-block; margin-top: 27px; color: #71847a; font-size: 12px; text-decoration: none; }
 #authMessage { padding: 12px; border-radius: 8px; background: #f0f5ef; color: #315343; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) {
+  .auth-intro > * { animation: intro-rise .7s ease-out both; }
+  .auth-intro > :nth-child(2) { animation-delay: .1s; }
+  .auth-intro > :nth-child(3) { animation-delay: .2s; }
+  .auth-intro > :nth-child(4) { animation-delay: .3s; }
+  .auth-intro > :nth-child(5) { animation-delay: .4s; }
+  @keyframes intro-rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
 @media (max-width: 760px) {
   .auth-layout { grid-template-columns: 1fr; gap: 32px; }
   .auth-intro .eyebrow { margin-top: 35px; }
