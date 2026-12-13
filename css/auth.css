@@ -9,7 +9,7 @@ body {
 .auth-intro h1 em { color: #7d9a83; font-weight: 400; }
 .auth-intro > p:not(.eyebrow) { color: var(--muted); line-height: 1.8; }
 .auth-disclaimer { margin-top: 35px; font-size: 12px; }
-.auth-card { padding: 38px; border: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: 0 20px 60px rgba(32, 63, 45, .08); }
+.auth-card { padding: 38px; border: 1px solid var(--line); border-radius: 18px; background: rgba(255, 255, 255, .45); box-shadow: 0 20px 60px rgba(32, 63, 45, .08); }
 .auth-card > p:not(.section-kicker) { color: var(--muted); font-size: 13px; }
 .auth-provider { width: 100%; margin-top: 12px; padding: 12px; border: 1px solid #dce5dd; border-radius: 8px; background: #fff; color: var(--ink); font-weight: 650; cursor: pointer; }
 .auth-provider:disabled { color: #89978e; cursor: not-allowed; }
