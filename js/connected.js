@@ -1,20 +1,20 @@
 (() => {
   const $ = (id) => document.getElementById(id);
-  const state = { credential: "", identity: null, loans: [], application: null, busy: false, generation: 0 };
-  const privateSections = ["identity", "loansSection"];
+  const state = { client: null, session: null, identity: null, authReady: false, loans: [], application: null, busy: false, generation: 0 };
   const errors = {
-    UNAUTHENTICATED: "Your Google sign-in has expired or could not be verified. Sign in again.",
+    UNAUTHENTICATED: "Your sign-in has expired or could not be verified. Sign in again.",
     FORBIDDEN: "This account is not authorized for that action.",
     INVALID_INPUT: "Check the entered details and try again.",
     INVALID_STATE: "The loan has already changed. Refresh the list before trying again.",
     OVERPAYMENT: "The payment is greater than the outstanding balance.",
     ALREADY_LINKED: "That student number or Google subject is already linked.",
     STUDENT_EXISTS: "This student number is already recorded. Contact the administrator before applying again.",
+    PROFILE_MISMATCH: "Your details differ from your existing profile. Contact the administrator to update them before applying.",
     CLIENT_UPDATE_REQUIRED: "Please reload the page to use the current application process.",
     REQUEST_CONFLICT: "This request ID was already used for different details.",
     INVALID_SHEET: "The spreadsheet has an invalid or ambiguous configuration. Contact the administrator.",
     NOT_CONFIGURED: "The backend has not been configured.",
-    IDENTITY_PROVIDER_UNAVAILABLE: "Google identity verification is temporarily unavailable.",
+    IDENTITY_PROVIDER_UNAVAILABLE: "Identity verification is temporarily unavailable.",
     BUSY: "The service is busy. Retry the same action.",
     INTERNAL_ERROR: "The service could not complete the request. Refresh before retrying.",
     SAVED_REFRESH_FAILED: "The change was saved, but the display could not refresh. Refresh the loan list; do not submit it again."
@@ -31,25 +31,45 @@
   }
 
   function clearPrivateView() {
-    privateSections.forEach((id) => { $(id).hidden = true; });
-    $("loansLink").hidden = true;
-    $("identitySubject").textContent = "";
-    $("identityDescription").textContent = "";
+    $("loansSection").hidden = true;
     $("loansContent").replaceChildren();
     state.loans = [];
   }
 
-  function signOut() {
+  function clearApplicationView() {
+    $("applicationForm").reset();
+    $("applicationResult").replaceChildren();
+    $("applicationResult").hidden = true;
+    updateApplicationPreview();
+  }
+
+  function setApplicationAccess(allowed) {
+    $("applicationFields").disabled = !allowed;
+    $("signInToApply").hidden = allowed;
+    $("applicationForm").querySelector('button[type="submit"]').hidden = !allowed;
+  }
+
+  async function signOut() {
+    const { error } = await state.client.auth.signOut();
+    if (error) { showMessage(error.message); return; }
+    resetSession();
+  }
+
+  function resetSession() {
     state.generation++;
-    state.credential = "";
+    if (state.session) clearApplicationView();
+    state.session = null;
     state.identity = null;
     clearPrivateView();
+    setApplicationAccess(false);
     setBusy(false);
     $("signOut").hidden = true;
-    $("googleSignIn").hidden = false;
+    $("accountLink").hidden = false;
     showConnectionStatus("");
+    $("applicationMode").textContent = "Sign in to apply and keep track of your loans.";
+    $("accountLink").textContent = "Sign in ↗";
+    $("accountLink").href = "auth.html";
     showMessage("");
-    if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
   }
 
   function backendUrl() {
@@ -64,14 +84,19 @@
     }
   }
 
-  async function api(action, data = {}, anonymous = false) {
+  async function api(action, data = {}) {
     const url = backendUrl();
-    if (!url || (!anonymous && !state.credential)) throw new Error("NOT_CONFIGURED");
+    if (!url) throw new Error("NOT_CONFIGURED");
+    if (!state.client) throw new Error("NOT_CONFIGURED");
+    const { data: sessionData, error } = await state.client.auth.getSession();
+    if (error || !sessionData.session || !state.session ||
+        sessionData.session.user.id !== state.session.user.id) throw new Error("UNAUTHENTICATED");
+    const credential = sessionData.session.access_token;
     const response = await fetch(url, {
       method: "POST",
       credentials: "omit",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ ...(anonymous ? {} : { credential: state.credential }), action, ...data })
+      body: JSON.stringify({ credential, identityProvider: "supabase", action, ...data })
     });
     if (!response.ok) throw new Error("NETWORK_ERROR");
     const result = await response.json();
@@ -181,38 +206,51 @@
   async function refresh(generation) {
     const loans = await api("listLoans");
     if (generation !== state.generation) return;
-    state.loans = loans.filter((loan) => loan.studentNumber === state.identity.borrower.studentNumber);
+    state.loans = loans;
     renderLoans();
   }
 
-  async function onCredential(response) {
-    if (!response || !response.credential || state.busy) return;
+  async function onSession(session) {
+    state.authReady = true;
+    if (!session) { resetSession(); return; }
+    if (state.session && state.session.user.id !== session.user.id) clearApplicationView();
     state.generation++;
     const generation = state.generation;
-    state.credential = response.credential;
+    state.session = session;
+    state.identity = null;
     clearPrivateView();
+    setApplicationAccess(false);
     setBusy(true);
     showMessage("");
     try {
       const identity = await api("whoami");
       if (generation !== state.generation) return;
       state.identity = identity;
-      $("identitySubject").textContent = identity.subject;
-      $("identityDescription").textContent = identity.borrower
-        ? `Signed in as ${identity.borrower.fullName}.` : "This Google account is not linked to a student. Ask an administrator to link it.";
-      $("identity").hidden = false;
-      $("googleSignIn").hidden = true;
+      setApplicationAccess(true);
       $("signOut").hidden = false;
-      $("loansLink").hidden = !identity.borrower;
+      $("accountLink").hidden = false;
       showConnectionStatus("");
-      $("loansSection").hidden = !identity.borrower;
+      $("applicationMode").textContent = identity.borrower
+        ? `Signed in as ${identity.borrower.fullName}. Your application will be linked to your account.`
+        : "Your application will be linked to your signed-in account.";
+      $("accountLink").textContent = "Your loans ↗";
+      $("accountLink").href = "#loansSection";
+      $("loansSection").hidden = false;
       $("loansTitle").textContent = "Your loans";
-      if (identity.borrower) await refresh(generation);
+      if (identity.borrower) {
+        const form = $("applicationForm");
+        ["studentNumber", "googleEmail", "fullName", "phone", "roomNumber", "sponsorshipStatus", "yearOfStudy"].forEach((key) => {
+          form.elements[key].value = identity.borrower[key];
+        });
+      }
+      await refresh(generation);
     } catch (error) {
       if (generation === state.generation) {
         if (!state.identity) {
-          state.credential = "";
           clearPrivateView();
+          showConnectionStatus("Signed in, but your loan account could not be loaded. Reload the page or sign out.");
+          $("signOut").hidden = false;
+          $("accountLink").hidden = true;
         }
         showMessage(errorMessage(error));
       }
@@ -232,12 +270,15 @@
     event.preventDefault();
     perform(async (generation) => {
       const form = event.target;
+      if (!state.authReady) throw new Error("AUTH_LOADING");
+      if (!state.session) throw new Error("UNAUTHENTICATED");
+      if (!state.identity) throw new Error("ACCOUNT_UNAVAILABLE");
       const data = Object.fromEntries(new FormData(form).entries());
       delete data.confirmTerms;
       Object.keys(data).forEach((key) => { data[key] = data[key].trim(); });
       data.principal = Number(data.principal);
       data.termWeeks = Number(data.termWeeks);
-      const fingerprint = JSON.stringify(data);
+      const fingerprint = JSON.stringify({ data, account: state.session.user.id });
       if (state.application && state.application.fingerprint !== fingerprint) throw new Error("PENDING_APPLICATION");
       if (!state.application) {
         if (!crypto.randomUUID) throw new Error("CRYPTO_UNAVAILABLE");
@@ -245,9 +286,9 @@
       }
       let result;
       try {
-        result = await api("applyAnonymous", { ...data, requestId: state.application.requestId, workflowVersion: 3 }, true);
+        result = await api("applyAuthenticated", { ...data, requestId: state.application.requestId, workflowVersion: 3 });
       } catch (error) {
-        if (["INVALID_INPUT", "STUDENT_EXISTS", "REQUEST_CONFLICT", "CLIENT_UPDATE_REQUIRED"].includes(error.message)) state.application = null;
+        if (["INVALID_INPUT", "STUDENT_EXISTS", "PROFILE_MISMATCH", "REQUEST_CONFLICT", "CLIENT_UPDATE_REQUIRED"].includes(error.message)) state.application = null;
         if (error.message === "NETWORK_ERROR" || error instanceof TypeError || error instanceof SyntaxError || error.message === "INTERNAL_ERROR") throw new Error("UNCERTAIN_APPLICATION");
         throw error;
       }
@@ -268,28 +309,47 @@
         container.append(timer);
       }
       container.hidden = false;
+      if (state.session) {
+        try {
+          const identity = await api("whoami");
+          if (generation === state.generation) {
+            state.identity = identity;
+            if (state.identity.borrower) {
+              ["studentNumber", "googleEmail", "fullName", "phone", "roomNumber", "sponsorshipStatus", "yearOfStudy"].forEach((key) => {
+                form.elements[key].value = state.identity.borrower[key];
+              });
+            }
+            await refresh(generation);
+          }
+        } catch (error) {
+          if (generation === state.generation) showConnectionStatus("Application saved, but your loan list could not refresh. Use Refresh.");
+        }
+      }
     });
   });
   errors.UNCERTAIN_APPLICATION = "The result is uncertain. Retry with exactly the same details without refreshing, or contact the administrator before trying again.";
   errors.PENDING_APPLICATION = "A previous submission has an uncertain outcome. Retry with the same details, or contact the administrator.";
+  errors.ACCOUNT_UNAVAILABLE = "Your account could not be loaded. Sign out and sign in again before applying.";
+  errors.AUTH_LOADING = "Your account is still loading. Please wait before applying.";
   $("applicationForm").addEventListener("input", updateApplicationPreview);
   $("applicationForm").addEventListener("change", updateApplicationPreview);
   setInterval(() => {
     document.querySelectorAll("[data-due-at]").forEach((element) => { element.textContent = countdown(element.dataset.dueAt); });
   }, 1000);
 
-  if (!backendUrl() || !APP_CONFIG.googleClientId) {
-    showConnectionStatus("The secure connection has not been configured. Use the local demo until deployment is complete.");
+  if (!backendUrl() || !APP_CONFIG.supabaseUrl || !APP_CONFIG.supabasePublishableKey) {
+    showConnectionStatus("The account connection has not been configured.");
     return;
   }
-  const script = document.createElement("script");
-  script.src = "https://accounts.google.com/gsi/client";
-  script.async = true;
-  script.onload = () => {
-    google.accounts.id.initialize({ client_id: APP_CONFIG.googleClientId, callback: onCredential, auto_select: false });
-    google.accounts.id.renderButton($("googleSignIn"), { theme: "outline", size: "medium", width: 190 });
-    showConnectionStatus("");
-  };
-  script.onerror = () => { showConnectionStatus("Google sign-in could not be loaded. Check your connection."); };
-  document.head.append(script);
+  if (!window.supabase) {
+    showConnectionStatus("Sign-in could not load. Reload the page to try again.");
+    return;
+  }
+  state.client = window.supabase.createClient(APP_CONFIG.supabaseUrl, APP_CONFIG.supabasePublishableKey);
+  state.client.auth.onAuthStateChange((event, session) => {
+    if (event === "TOKEN_REFRESHED") { state.session = session; return; }
+    if (event === "INITIAL_SESSION" || event === "SIGNED_IN" || event === "SIGNED_OUT") {
+      setTimeout(() => { onSession(session); }, 0);
+    }
+  });
 })();

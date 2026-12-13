@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#122b27" />
   <title>Student loans | JACFRAMES</title>
-  <link rel="stylesheet" href="css/connected.css?v=account-header-1" />
+  <link rel="stylesheet" href="css/connected.css?v=6" />
 </head>
 <body>
   <header class="site-header">
@@ -16,8 +16,7 @@
       </a>
       <nav class="header-nav" aria-label="Main navigation">
         <a href="#applicationSection">Apply for a loan</a>
-        <div id="googleSignIn"></div>
-        <a href="#loansSection" class="nav-admin" id="loansLink" hidden>Your loans <span aria-hidden="true">↗</span></a>
+        <a href="auth.html" class="nav-admin" id="accountLink">Sign in <span aria-hidden="true">↗</span></a>
         <button id="signOut" type="button" class="secondary nav-admin" hidden>Sign out</button>
       </nav>
     </div>
@@ -38,21 +37,18 @@
           <div>
             <p class="section-kicker">GET STARTED <span>/</span> 01</p>
             <h2>New Student Loan Entry</h2>
-            <p>No sign-in needed. Fill in your details and review your terms below.</p>
+            <p id="applicationMode">Sign in to apply and keep track of your loans.</p>
           </div>
           <span class="card-badge">APPLICATION</span>
         </div>
         <p class="application-notice"><strong>Before you apply:</strong> Your application will be reviewed. The repayment countdown begins when it is confirmed. Submitting does not transfer money.</p>
         <p id="connectionStatus" role="status" hidden></p>
-        <details id="identity" hidden>
-          <summary id="identityDescription"></summary>
-          <p>Your Google subject: <code id="identitySubject"></code></p>
-        </details>
         <p id="message" role="alert" hidden></p>
         <form id="applicationForm" class="application-form" data-workflow-version="3">
+          <fieldset id="applicationFields" class="application-fields" disabled>
           <div class="form-heading"><span>01</span><div><h3>Personal details</h3><p>Tell us a little about yourself.</p></div></div>
           <label>Full Name<input name="fullName" maxlength="200" placeholder="e.g. Mutale Banda" autocomplete="name" required /></label>
-          <label>Google Email (not verified)<input name="googleEmail" type="email" maxlength="254" placeholder="e.g. student@gmail.com" autocomplete="email" required /></label>
+          <label>Contact Email (not verified)<input name="googleEmail" type="email" maxlength="254" placeholder="e.g. student@example.com" autocomplete="email" required /></label>
           <div class="application-row two-columns">
             <label>Student Number<input name="studentNumber" maxlength="100" placeholder="e.g. 202304192" required /></label>
             <label>Phone Number<input name="phone" type="tel" maxlength="50" placeholder="e.g. 0977000111" autocomplete="tel" required /></label>
@@ -85,9 +81,27 @@
             <div class="preview-row"><span>Interest charge</span><strong id="previewInterest">K0.00</strong></div>
             <div class="preview-row"><span>Due date</span><strong id="previewDueDate">Set on confirmation</strong></div>
             <div class="preview-row preview-total"><span>Total payable</span><strong id="previewTotal">K0.00</strong></div>
+            <p class="preview-note">This estimate and the displayed loan balance do not include late charges.</p>
           </div>
-          <label class="terms-confirm"><input name="confirmTerms" type="checkbox" required /><span>I understand the total and that the countdown starts when the loan is confirmed.</span></label>
-          <button type="submit" class="submit-button"><span>Submit application</span><span aria-hidden="true">↗</span></button>
+          <details class="loan-terms" id="loanTerms">
+            <summary>Read the draft terms and conditions</summary>
+            <div class="loan-terms-content">
+              <p><strong>Test mode only.</strong> These draft terms require legal review before use for real loans.</p>
+              <h3>Application and loan costs</h3>
+              <p>Applications are reviewed and may be confirmed or declined. Submitting an application does not transfer money. The repayment countdown begins on confirmation.</p>
+              <p>Flat interest is calculated on the principal: 12% for one week, 25% for two weeks, 30% for three weeks, or 40% for four weeks. The loan summary shows the principal plus this interest, before any late charges.</p>
+              <h3>Repayment</h3>
+              <p>Repayment may be made in full or in installments. Payments can be made to 0571542402 or 0772137674. Contact JACFRAMES on either number with payment questions.</p>
+              <h3>Late payment and collateral</h3>
+              <p>The proposed policy allows a three-day grace period after the due date. After the grace period, a late charge of 1% per day applies to the outstanding balance, compounded daily. Seven days of compounding at 1% is approximately 7.21%, not 7%.</p>
+              <p>If the loan remains unpaid for 14 days after the grace period, the proposed policy is that collateral would become JACFRAMES INNOVATION &amp; TECH's property, subject to a separate collateral agreement and applicable law.</p>
+              <p><strong>Not yet implemented:</strong> The app and spreadsheet do not calculate or display late charges, record collateral agreements, or transfer ownership. Displayed balances may therefore differ from the proposed late-payment policy.</p>
+            </div>
+          </details>
+          <label class="terms-confirm"><input name="confirmTerms" type="checkbox" required /><span>I have read and understand the draft terms, the total shown, and that the countdown starts on confirmation.</span></label>
+          </fieldset>
+          <a id="signInToApply" class="submit-button sign-in-to-apply" href="auth.html">Sign in to apply <span aria-hidden="true">↗</span></a>
+          <button type="submit" class="submit-button" hidden><span>Submit application</span><span aria-hidden="true">↗</span></button>
           <p class="form-footnote">Please review your details before submitting.</p>
         </form>
         <div id="applicationResult" role="status" hidden></div>
@@ -102,7 +116,7 @@
         </ol>
         <div class="intro-note">
           <span class="note-icon" aria-hidden="true">i</span>
-          <p>Already applied? Contact the administrator. This form does not provide access to loan history.</p>
+          <p>Sign in before applying to see new applications and repayment details in your account.</p>
         </div>
       </aside>
     </div>
@@ -121,6 +135,7 @@
     <span>Student loan application <span class="footer-divider">/</span> Test environment</span>
   </footer>
   <script src="js/config.js"></script>
-  <script src="js/connected.js?v=account-header-1"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+  <script src="js/connected.js?v=6"></script>
 </body>
 </html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#122b27" />
+  <title>Sign in | JACFRAMES</title>
+  <link rel="stylesheet" href="css/connected.css?v=6" />
+  <link rel="stylesheet" href="css/auth.css" />
+</head>
+<body>
+  <main class="auth-layout">
+    <section class="auth-intro">
+      <a class="brand" href="./" id="homeLink"><span class="brand-mark">J<span>.</span></span><span class="brand-copy"><strong>JACFRAMES</strong><small>INNOVATION &amp; TECH</small></span></a>
+      <p class="eyebrow">YOUR CAMPUS FINANCE COMPANION</p>
+      <h1>Welcome to<br /><em>JACFRAMES INNOVATION &amp; TECH</em></h1>
+      <p>Get a fast loan with low interest on campus.</p>
+      <p class="auth-disclaimer">Test mode. Applications are reviewed before confirmation; no money is transferred by this app.</p>
+    </section>
+    <section class="auth-card">
+      <p class="section-kicker">YOUR ACCOUNT</p>
+      <h2 id="authTitle">Welcome back</h2>
+      <p id="authDescription">Sign in to apply and see your applications and repayments.</p>
+      <p id="authMessage" role="status" aria-live="polite" hidden></p>
+      <div id="authMethods">
+        <button id="googleLogin" class="auth-provider" type="button">Continue with Google</button>
+        <button class="auth-provider" type="button" disabled>Continue with Apple · Coming soon</button>
+        <div class="auth-separator"><span>or use email</span></div>
+      </div>
+      <form id="authForm" class="auth-form">
+        <label id="emailLabel">Email address<input id="email" type="email" autocomplete="email" required /></label>
+        <label id="passwordLabel">Password<input id="password" type="password" autocomplete="current-password" minlength="6" required /></label>
+        <button class="submit-button" id="authSubmit" type="submit">Sign in <span aria-hidden="true">↗</span></button>
+      </form>
+      <div class="auth-links" id="authLinks">
+        <button id="switchMode" type="button">Create an account</button>
+        <button id="forgotPassword" type="button">Forgot password?</button>
+      </div>
+      <a class="auth-guest" href="./" id="guestLink">Back to the application →</a>
+    </section>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+  <script src="js/auth.js?v=2"></script>
+</body>
+</html>

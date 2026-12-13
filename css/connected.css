@@ -149,9 +149,8 @@ h2 { margin: 0; color: #1b302a; font-size: 21px; line-height: 1.25; letter-spaci
 }
 .application-notice strong { color: #4a5447; }
 #message, #connectionStatus { margin: 16px 0 0; padding: 12px; border: 1px solid #e7bcb8; border-radius: 8px; background: #fff3f1; color: #8c302b; font-size: 13px; }
-#identity { margin-top: 16px; color: #53665b; font-size: 12px; overflow-wrap: anywhere; }
-#identity summary { cursor: pointer; }
 .application-form { display: grid; gap: 15px; margin-top: 25px; }
+.application-fields { display: grid; gap: 15px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .form-heading { display: flex; align-items: center; gap: 11px; margin-bottom: 1px; }
 .form-heading > span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: #edf4ed; color: #6a9378; font-size: 10px; font-weight: 800; }
 .form-heading h3 { margin: 0; font-size: 13px; }
@@ -183,6 +182,12 @@ select { cursor: pointer; }
 .preview-row strong { text-align: right; color: #344c3e; font-size: 12px; }
 .preview-total { margin-top: 7px; padding-top: 12px; border-top: 1px solid #dce9dc; color: #3b5d46; font-weight: 700; }
 .preview-total strong { color: var(--green); font-size: 21px; letter-spacing: -.03em; }
+.preview-note { margin: 8px 0 0; color: #65756f; font-size: 11px; }
+.loan-terms { border: 1px solid #dce9df; border-radius: 9px; background: #f7faf6; }
+.loan-terms summary { padding: 13px 15px; color: var(--green); font-size: 12px; font-weight: 700; cursor: pointer; }
+.loan-terms-content { padding: 0 15px 14px; color: #53665b; font-size: 12px; line-height: 1.6; }
+.loan-terms-content h3 { margin: 14px 0 4px; color: var(--ink); font-size: 12px; }
+.loan-terms-content p { margin: 6px 0; }
 .terms-confirm { display: flex; align-items: flex-start; gap: 9px; color: #6a7b6f; font-size: 11px; font-weight: 400; line-height: 1.6; }
 input[type="checkbox"] { width: 15px; height: 15px; margin: 1px 0 0; accent-color: var(--green); flex: none; }
 button {
@@ -200,6 +205,8 @@ button:hover { background: var(--green-dark); }
 button:disabled { opacity: .55; cursor: wait; }
 button.secondary { background: white; color: var(--green); }
 .submit-button { display: flex; align-items: center; justify-content: center; position: relative; min-height: 49px; font-size: 13px; }
+.sign-in-to-apply { border: 1px solid var(--green); border-radius: 7px; background: var(--green); color: #fff; font-weight: 700; text-decoration: none; }
+.sign-in-to-apply:hover { background: var(--green-dark); }
 .submit-button span:last-child { position: absolute; right: 17px; color: #bad1bf; font-size: 17px; }
 .form-footnote { margin: -5px 0 0; text-align: center; color: #99a59b; font-size: 10px; }
 #applicationResult { margin-top: 18px; padding: 14px; border: 1px solid #bed9c4; border-radius: 8px; background: #eff8ef; color: #24553a; overflow-wrap: anywhere; font-size: 13px; }

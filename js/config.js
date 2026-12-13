@@ -1,5 +1,7 @@
 const APP_CONFIG = {
   googleClientId: "736237090527-niv6f95qa0luegcmogr6cl9qbaqtecrc.apps.googleusercontent.com",
+  supabaseUrl: "https://rzjoepbiqciwlrrdosdy.supabase.co",
+  supabasePublishableKey: "sb_publishable_kj0juXQCcYsnyoKuqtlqWQ_AaMcW0Ev",
   backendUrl: "https://script.google.com/macros/s/AKfycbwHoeuRNRZyWC82HquDH9UqPrXQRHC_JnPrvs9IPx5rkPfDSNpoBpA7edRH7cOubntA/exec",
   currencySymbol: "K",
   weeklyRates: {
