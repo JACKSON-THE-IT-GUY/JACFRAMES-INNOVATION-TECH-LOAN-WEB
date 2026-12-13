@@ -25,8 +25,14 @@
     $("message").hidden = !message;
   }
 
+  function showConnectionStatus(message) {
+    $("connectionStatus").textContent = message;
+    $("connectionStatus").hidden = !message;
+  }
+
   function clearPrivateView() {
     privateSections.forEach((id) => { $(id).hidden = true; });
+    $("loansLink").hidden = true;
     $("identitySubject").textContent = "";
     $("identityDescription").textContent = "";
     $("loansContent").replaceChildren();
@@ -41,7 +47,7 @@
     setBusy(false);
     $("signOut").hidden = true;
     $("googleSignIn").hidden = false;
-    $("connectionStatus").textContent = "Sign in with your Google account.";
+    showConnectionStatus("");
     showMessage("");
     if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
   }
@@ -197,7 +203,8 @@
       $("identity").hidden = false;
       $("googleSignIn").hidden = true;
       $("signOut").hidden = false;
-      $("connectionStatus").textContent = "Signed in.";
+      $("loansLink").hidden = !identity.borrower;
+      showConnectionStatus("");
       $("loansSection").hidden = !identity.borrower;
       $("loansTitle").textContent = "Your loans";
       if (identity.borrower) await refresh(generation);
@@ -272,7 +279,7 @@
   }, 1000);
 
   if (!backendUrl() || !APP_CONFIG.googleClientId) {
-    $("connectionStatus").textContent = "The secure connection has not been configured. Use the local demo until deployment is complete.";
+    showConnectionStatus("The secure connection has not been configured. Use the local demo until deployment is complete.");
     return;
   }
   const script = document.createElement("script");
@@ -280,9 +287,9 @@
   script.async = true;
   script.onload = () => {
     google.accounts.id.initialize({ client_id: APP_CONFIG.googleClientId, callback: onCredential, auto_select: false });
-    google.accounts.id.renderButton($("googleSignIn"), { theme: "outline", size: "large" });
-    $("connectionStatus").textContent = "Sign in with your Google account.";
+    google.accounts.id.renderButton($("googleSignIn"), { theme: "outline", size: "medium", width: 190 });
+    showConnectionStatus("");
   };
-  script.onerror = () => { $("connectionStatus").textContent = "Google sign-in could not be loaded. Check your connection."; };
+  script.onerror = () => { showConnectionStatus("Google sign-in could not be loaded. Check your connection."); };
   document.head.append(script);
 })();

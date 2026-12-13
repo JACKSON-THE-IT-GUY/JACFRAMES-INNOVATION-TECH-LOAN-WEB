@@ -55,6 +55,7 @@ button, a, input, select { outline-offset: 3px; }
 .header-nav a:hover { color: #3c8069; }
 .nav-admin { border: 1px solid #dce5df; border-radius: 8px; padding: 10px 15px; }
 .nav-admin span { margin-left: 9px; color: #729185; }
+.header-nav button.nav-admin { font-size: inherit; }
 
 main { max-width: 1330px; margin: auto; padding: 24px 40px 0; }
 .notice {
@@ -123,7 +124,7 @@ main { max-width: 1330px; margin: auto; padding: 24px 40px 0; }
 .note-icon { flex: none; width: 19px; height: 19px; border: 1px solid #a7bba9; border-radius: 50%; text-align: center; color: #668770; font: 700 12px/17px Georgia, serif; }
 .intro-note p { margin: 0; color: #697d70; font-size: 12px; line-height: 1.6; }
 
-.application-card, .admin-access, .admin-panel {
+.application-card, .admin-panel {
   border: 1px solid #e4e9e4;
   border-radius: 16px;
   background: #fff;
@@ -147,7 +148,9 @@ h2 { margin: 0; color: #1b302a; font-size: 21px; line-height: 1.25; letter-spaci
   line-height: 1.6;
 }
 .application-notice strong { color: #4a5447; }
-#message { margin: 16px 0 0; padding: 12px; border: 1px solid #e7bcb8; border-radius: 8px; background: #fff3f1; color: #8c302b; font-size: 13px; }
+#message, #connectionStatus { margin: 16px 0 0; padding: 12px; border: 1px solid #e7bcb8; border-radius: 8px; background: #fff3f1; color: #8c302b; font-size: 13px; }
+#identity { margin-top: 16px; color: #53665b; font-size: 12px; overflow-wrap: anywhere; }
+#identity summary { cursor: pointer; }
 .application-form { display: grid; gap: 15px; margin-top: 25px; }
 .form-heading { display: flex; align-items: center; gap: 11px; margin-bottom: 1px; }
 .form-heading > span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: #edf4ed; color: #6a9378; font-size: 10px; font-weight: 800; }
@@ -202,11 +205,9 @@ button.secondary { background: white; color: var(--green); }
 #applicationResult { margin-top: 18px; padding: 14px; border: 1px solid #bed9c4; border-radius: 8px; background: #eff8ef; color: #24553a; overflow-wrap: anywhere; font-size: 13px; }
 #applicationResult p { margin: 5px 0; }
 
-.admin-access, .admin-panel { margin-top: 28px; padding: 23px 26px; }
-.admin-access { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
-.admin-access h2, .admin-panel h2 { font-size: 17px; }
-.admin-access p:not(.section-kicker), .admin-panel > p { margin: 6px 0 0; color: #798b7d; font-size: 12px; }
-.admin-signin { overflow-wrap: anywhere; }
+.admin-panel { margin-top: 28px; padding: 23px 26px; }
+.admin-panel h2 { font-size: 17px; }
+.admin-panel > p { margin: 6px 0 0; color: #798b7d; font-size: 12px; }
 code { overflow-wrap: anywhere; }
 .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end; margin-top: 16px; }
 .section-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

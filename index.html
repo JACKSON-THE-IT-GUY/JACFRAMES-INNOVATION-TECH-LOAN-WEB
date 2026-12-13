@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#122b27" />
   <title>Student loans | JACFRAMES</title>
-  <link rel="stylesheet" href="css/connected.css?v=phone-layout-3" />
+  <link rel="stylesheet" href="css/connected.css?v=account-header-1" />
 </head>
 <body>
   <header class="site-header">
@@ -16,7 +16,9 @@
       </a>
       <nav class="header-nav" aria-label="Main navigation">
         <a href="#applicationSection">Apply for a loan</a>
-        <a href="#accountAccess" class="nav-admin">Borrower sign in <span aria-hidden="true">↗</span></a>
+        <div id="googleSignIn"></div>
+        <a href="#loansSection" class="nav-admin" id="loansLink" hidden>Your loans <span aria-hidden="true">↗</span></a>
+        <button id="signOut" type="button" class="secondary nav-admin" hidden>Sign out</button>
       </nav>
     </div>
   </header>
@@ -41,6 +43,11 @@
           <span class="card-badge">APPLICATION</span>
         </div>
         <p class="application-notice"><strong>Before you apply:</strong> Your application will be reviewed. The repayment countdown begins when it is confirmed. Submitting does not transfer money.</p>
+        <p id="connectionStatus" role="status" hidden></p>
+        <details id="identity" hidden>
+          <summary id="identityDescription"></summary>
+          <p>Your Google subject: <code id="identitySubject"></code></p>
+        </details>
         <p id="message" role="alert" hidden></p>
         <form id="applicationForm" class="application-form" data-workflow-version="3">
           <div class="form-heading"><span>01</span><div><h3>Personal details</h3><p>Tell us a little about yourself.</p></div></div>
@@ -100,23 +107,6 @@
       </aside>
     </div>
 
-    <section id="accountAccess" class="admin-access">
-      <div>
-        <p class="section-kicker">BORROWER ACCOUNT</p>
-        <h2>Borrower sign-in</h2>
-        <p>Loan history is available only for linked accounts. Contact the administrator to link your account.</p>
-        <p id="connectionStatus" role="status">Checking connection configuration...</p>
-      </div>
-      <div class="admin-signin">
-        <div id="googleSignIn"></div>
-        <button id="signOut" type="button" class="secondary" hidden>Sign out</button>
-        <div id="identity" hidden>
-          <p id="identityDescription"></p>
-          <p>Your Google subject: <code id="identitySubject"></code></p>
-        </div>
-      </div>
-    </section>
-
     <section id="loansSection" class="admin-panel" hidden>
       <div class="section-header">
         <h2 id="loansTitle">Loans</h2>
@@ -131,6 +121,6 @@
     <span>Student loan application <span class="footer-divider">/</span> Test environment</span>
   </footer>
   <script src="js/config.js"></script>
-  <script src="js/connected.js?v=3"></script>
+  <script src="js/connected.js?v=account-header-1"></script>
 </body>
 </html>
