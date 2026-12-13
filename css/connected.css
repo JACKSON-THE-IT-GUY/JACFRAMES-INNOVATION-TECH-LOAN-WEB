@@ -237,32 +237,45 @@ code { overflow-wrap: anywhere; }
   .application-row.three-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
-  .application-layout { grid-template-columns: 1fr; gap: 22px; }
+  .application-layout { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 18px; }
   .intro { max-width: none; padding: 12px 0 0; }
-  .intro h1 { font-size: clamp(38px, 7vw, 52px); }
+  .intro h1 { font-size: clamp(27px, 5vw, 45px); }
   .intro-copy { max-width: 620px; }
-  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+  .steps { grid-template-columns: 1fr; gap: 15px; }
   .intro-note { margin-top: 26px; }
+  .application-row.three-columns { grid-template-columns: 1fr; }
 }
 @media (max-width: 639px) {
-  .header-content { min-height: 70px; padding: 12px 18px; }
+  .header-content { min-height: 70px; padding: 12px 18px; flex-wrap: wrap; }
   .brand-mark { width: 39px; height: 39px; }
   .brand-copy strong { font-size: 12px; }
   .brand-copy small { font-size: 8px; }
-  .header-nav { gap: 8px; font-size: 11px; }
-  .header-nav > a:first-child { display: none; }
+  .header-nav { flex-wrap: wrap; gap: 8px; font-size: 11px; }
   .nav-admin { padding: 8px 10px; }
-  main { padding: 16px 16px 0; }
+  main { padding: 16px 12px 0; }
   .notice { align-items: flex-start; font-size: 11px; line-height: 1.5; }
-  .intro { padding-top: 0; }
-  .eyebrow { margin-bottom: 19px; }
-  .intro-copy { margin-top: 15px; font-size: 14px; }
+  .application-layout { gap: 10px; }
+  .intro { padding-top: 0; overflow-wrap: anywhere; }
+  .intro h1 { font-size: clamp(22px, 6vw, 32px); }
+  .eyebrow { flex-wrap: wrap; gap: 5px; margin-bottom: 16px; }
+  .eyebrow-line { width: 15px; }
+  .intro-copy { margin-top: 15px; font-size: 12px; }
+  .intro-cta { flex-wrap: wrap; gap: 6px; padding: 9px; }
   .intro-divider { margin: 23px 0; }
   .steps { grid-template-columns: 1fr; gap: 16px; }
+  .steps li { grid-template-columns: 1fr; gap: 6px; }
+  .step-number { width: 28px; height: 28px; }
   .intro-note { margin-top: 21px; }
-  .application-card { padding: 24px 19px; }
-  .card-badge { display: none; }
+  .application-card { min-width: 0; padding: 16px 10px; }
+  .card-heading { flex-wrap: wrap; }
+  .card-heading h2 { font-size: 18px; }
   .application-row { gap: 15px; }
+  input:not([type="checkbox"]), select { font-size: 16px; }
+  .application-preview { padding: 12px 10px; }
+  .preview-heading, .preview-row { flex-wrap: wrap; gap: 5px; }
+  .preview-total strong { font-size: 16px; overflow-wrap: anywhere; }
+  .submit-button { gap: 8px; }
+  .submit-button span:last-child { position: static; }
   .site-footer { margin-top: 25px; padding: 18px 16px 24px; flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) {
