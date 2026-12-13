@@ -1,3 +1,7 @@
+body {
+  background: linear-gradient(110deg, rgba(245, 248, 242, .8), rgba(235, 243, 235, .68)), url("../Zambian%20money_.jpeg") center / cover no-repeat;
+  background-color: var(--paper);
+}
 .auth-layout { min-height: 100vh; display: grid; grid-template-columns: 1fr minmax(320px, 480px); gap: 8%; align-items: center; padding-top: 40px; padding-bottom: 40px; }
 .auth-intro { max-width: 610px; }
 .auth-intro .eyebrow { margin-top: 80px; }
