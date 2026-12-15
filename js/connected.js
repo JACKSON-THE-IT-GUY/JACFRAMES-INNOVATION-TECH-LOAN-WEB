@@ -16,6 +16,7 @@
     PROFILE_MISMATCH: "Your details differ from your existing profile. Contact the administrator to update them before applying.",
     CLIENT_UPDATE_REQUIRED: "Please reload the page to use the current application process.",
     REQUEST_CONFLICT: "This request ID was already used for different details.",
+    ACTIVE_LOAN: "You cannot submit a new loan while a confirmed loan remains unpaid.",
     INVALID_SHEET: "The spreadsheet has an invalid or ambiguous configuration. Contact the administrator.",
     NOT_CONFIGURED: "The backend has not been configured.",
     IDENTITY_PROVIDER_UNAVAILABLE: "Identity verification is temporarily unavailable.",
@@ -58,6 +59,25 @@
     $("applicationFields").disabled = !allowed;
     $("signInToApply").hidden = allowed;
     $("applicationForm").querySelector('button[type="submit"]').hidden = !allowed;
+  }
+
+  function hasActiveLoan() {
+    return state.loans.some((loan) => ["Approved", "Overdue"].includes(loan.status) && Number(loan.balance) > 0);
+  }
+
+  function updateApplicationEligibility() {
+    if (!state.session || !state.identity) return;
+    const blocked = hasActiveLoan();
+    setApplicationAccess(!blocked);
+    if (blocked) {
+      $("applicationMode").textContent = "You already have a confirmed loan. Complete the repayment before submitting another application.";
+      showMessage("A new application is unavailable until your current confirmed loan is fully paid.");
+    } else {
+      $("applicationMode").textContent = state.identity.borrower
+        ? `Signed in as ${state.identity.borrower.fullName}. Your application will be linked to your account.`
+        : "Your application will be linked to your signed-in account.";
+      showMessage("");
+    }
   }
 
   async function signOut() {
@@ -327,6 +347,7 @@
     if (generation !== state.generation) return;
     state.loans = loans;
     renderLoans();
+    updateApplicationEligibility();
   }
 
   async function onSession(session) {
@@ -434,6 +455,8 @@
       state.application = null;
       form.reset();
       renderSelectedPhotos();
+      $("collateralUploadStatus").textContent = "";
+      $("collateralUploadStatus").hidden = true;
       updateApplicationPreview();
       const container = $("applicationResult");
       container.replaceChildren(
@@ -450,16 +473,12 @@
         }));
       }
       container.hidden = false;
+      container.scrollIntoView({ behavior: "smooth", block: "nearest" });
       if (state.session) {
         try {
           const identity = await api("whoami");
           if (generation === state.generation) {
             state.identity = identity;
-            if (state.identity.borrower) {
-              ["studentNumber", "googleEmail", "fullName", "phone", "roomNumber", "sponsorshipStatus", "yearOfStudy"].forEach((key) => {
-                form.elements[key].value = state.identity.borrower[key];
-              });
-            }
             await refresh(generation);
           }
         } catch (error) {
