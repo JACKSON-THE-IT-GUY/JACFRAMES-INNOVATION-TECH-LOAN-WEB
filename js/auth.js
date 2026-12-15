@@ -64,11 +64,11 @@
       let result;
       if (mode === "reset") result = await client.auth.resetPasswordForEmail(email, { redirectTo: recovery });
       else if (mode === "update") result = await client.auth.updateUser({ password });
-      else if (mode === "signup") result = await client.auth.signUp({ email, password, options: { emailRedirectTo: home } });
+      else if (mode === "signup") result = await client.auth.signUp({ email, password });
       else result = await client.auth.signInWithPassword({ email, password });
       if (result.error) throw result.error;
       if (mode === "reset") message("If this address is registered, check your inbox for a recovery link.");
-      else if (mode === "signup" && !result.data.session) message("Check your email for a confirmation link before signing in.");
+      else if (mode === "signup" && !result.data.session) message("Your account was created, but email confirmation is still enabled in the authentication service. Contact the administrator.");
       else location.assign(home);
     } catch (error) {
       message(error.message || "Sign-in failed. Please try again.");

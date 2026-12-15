@@ -1,6 +1,10 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const state = { client: null, session: null, identity: null, authReady: false, loans: [], application: null, busy: false, generation: 0 };
+  const collateralMimeTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+  const collateralExtensions = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+  const maxCollateralFiles = 3;
+  const maxCollateralBytes = 2 * 1024 * 1024;
   const errors = {
     UNAUTHENTICATED: "Your sign-in has expired or could not be verified. Sign in again.",
     FORBIDDEN: "This account is not authorized for that action.",
@@ -17,7 +21,13 @@
     IDENTITY_PROVIDER_UNAVAILABLE: "Identity verification is temporarily unavailable.",
     BUSY: "The service is busy. Retry the same action.",
     INTERNAL_ERROR: "The service could not complete the request. Refresh before retrying.",
-    SAVED_REFRESH_FAILED: "The change was saved, but the display could not refresh. Refresh the loan list; do not submit it again."
+    SAVED_REFRESH_FAILED: "The change was saved, but the display could not refresh. Refresh the loan list; do not submit it again.",
+    COLLATERAL_REQUIRED: "Select one to three JPEG, PNG, or WebP photos.",
+    COLLATERAL_COUNT: "Select no more than three collateral photos.",
+    COLLATERAL_TYPE: "Only JPEG, PNG, and WebP collateral photos are supported.",
+    COLLATERAL_SIZE: "Each collateral photo must be no larger than 2 MB.",
+    STORAGE_NOT_CONFIGURED: "Private photo storage is not configured. Contact the administrator.",
+    UPLOAD_FAILED: "A collateral photo could not be uploaded. Check the connection and try again."
   };
 
   function showMessage(message) {
@@ -40,6 +50,7 @@
     $("applicationForm").reset();
     $("applicationResult").replaceChildren();
     $("applicationResult").hidden = true;
+    renderSelectedPhotos();
     updateApplicationPreview();
   }
 
@@ -50,6 +61,7 @@
   }
 
   async function signOut() {
+    await removePendingUploads();
     const { error } = await state.client.auth.signOut();
     if (error) { showMessage(error.message); return; }
     resetSession();
@@ -70,6 +82,69 @@
     $("accountLink").textContent = "Sign in ↗";
     $("accountLink").href = "auth.html";
     showMessage("");
+  }
+
+  function selectedCollateralFiles() {
+    return Array.from($("collateralPhotos").files || []);
+  }
+
+  function validateCollateralFiles(files) {
+    if (!files.length) throw new Error("COLLATERAL_REQUIRED");
+    if (files.length > maxCollateralFiles) throw new Error("COLLATERAL_COUNT");
+    files.forEach((file) => {
+      if (!collateralMimeTypes.has(file.type)) throw new Error("COLLATERAL_TYPE");
+      if (!Number.isInteger(file.size) || file.size < 1 || file.size > maxCollateralBytes) throw new Error("COLLATERAL_SIZE");
+    });
+  }
+
+  function renderSelectedPhotos() {
+    const list = $("collateralUploadList");
+    const status = $("collateralUploadStatus");
+    const files = selectedCollateralFiles();
+    list.replaceChildren();
+    status.hidden = true;
+    status.textContent = "";
+    files.forEach((file) => {
+      const item = text("li", "");
+      item.append(text("span", file.name));
+      item.append(text("small", `${(file.size / 1024 / 1024).toFixed(2)} MB`));
+      list.append(item);
+    });
+  }
+
+  async function uploadCollateral(files, requestId) {
+    if (!APP_CONFIG.collateralBucket) throw new Error("STORAGE_NOT_CONFIGURED");
+    validateCollateralFiles(files);
+    const storage = state.client.storage.from(APP_CONFIG.collateralBucket);
+    const uploaded = [];
+    const userId = state.session.user.id;
+    try {
+      for (let index = 0; index < files.length; index++) {
+        const file = files[index];
+        const path = `${userId}/${requestId}/${index + 1}-${crypto.randomUUID()}.${collateralExtensions[file.type]}`;
+        const { error } = await storage.upload(path, file, {
+          cacheControl: "3600",
+          contentType: file.type,
+          upsert: false
+        });
+        if (error) throw new Error("UPLOAD_FAILED");
+        uploaded.push({ path, fileName: file.name, mimeType: file.type, sizeBytes: file.size });
+      }
+      return uploaded;
+    } catch (error) {
+      if (uploaded.length) await storage.remove(uploaded.map((photo) => photo.path));
+      throw error;
+    }
+  }
+
+  async function removePendingUploads() {
+    if (!state.application || !state.application.photos || !state.client) return;
+    const paths = state.application.photos.map((photo) => photo.path);
+    try {
+      await state.client.storage.from(APP_CONFIG.collateralBucket).remove(paths);
+    } catch (error) {
+      // The storage policy and next session cleanup prevent these files from being public.
+    }
   }
 
   function backendUrl() {
@@ -154,33 +229,74 @@
     $("previewDueDate").textContent = "Set on confirmation";
   }
 
-  function countdown(dueAt) {
+  function countdownParts(dueAt) {
     const target = Date.parse(dueAt);
-    if (!Number.isFinite(target)) return "Due time unavailable";
+    if (!Number.isFinite(target)) return { label: "Unavailable", days: "--", remaining: NaN };
     const remaining = target - Date.now();
-    if (remaining <= 0) return "Overdue";
+    if (remaining <= 0) return { label: "Overdue", days: "0", remaining: 0 };
     const seconds = Math.floor(remaining / 1000);
     const days = Math.floor(seconds / 86400);
     const hours = Math.floor(seconds % 86400 / 3600);
     const minutes = Math.floor(seconds % 3600 / 60);
-    return `${days}d ${hours}h ${minutes}m ${seconds % 60}s left`;
+    return { label: `${hours}h ${minutes}m ${seconds % 60}s`, days: String(days), remaining };
+  }
+
+  function countdown(dueAt) {
+    const value = countdownParts(dueAt);
+    return value.label === "Overdue" || value.label === "Unavailable"
+      ? value.label
+      : `${value.days}d ${value.label} left`;
+  }
+
+  function countdownTimer(loan) {
+    const timer = text("div", "", `countdown-ring loan-${loan.status.toLowerCase()}`);
+    timer.dataset.dueAt = loan.dueAt;
+    timer.dataset.approvedAt = loan.approvedAt;
+    timer.dataset.status = loan.status;
+    const inner = text("div", "", "countdown-inner");
+    const days = text("strong", "");
+    const detail = text("span", "");
+    inner.append(days, detail);
+    timer.append(inner);
+    updateCountdownTimer(timer);
+    return timer;
+  }
+
+  function updateCountdownTimer(timer) {
+    const value = countdownParts(timer.dataset.dueAt);
+    const target = Date.parse(timer.dataset.dueAt);
+    const start = Date.parse(timer.dataset.approvedAt);
+    const progress = Number.isFinite(target) && Number.isFinite(start) && target > start
+      ? Math.max(0, Math.min(1, (target - Date.now()) / (target - start)))
+      : 0;
+    timer.style.setProperty("--countdown-progress", `${progress * 360}deg`);
+    timer.classList.toggle("is-overdue", value.remaining === 0);
+    const [days, detail] = timer.querySelector(".countdown-inner").children;
+    days.textContent = value.label === "Unavailable" ? "—" : `${value.days}`;
+    detail.textContent = value.label === "Unavailable" ? "Unavailable" : value.label;
   }
 
   function makeLoan(loan) {
-    const item = text("article", "", "loan");
-    item.append(text("h3", `${loan.loanId} — ${loan.status}`));
+    const item = text("article", "", `loan loan-status-${loan.status.toLowerCase()}`);
+    const heading = text("div", "", "loan-heading");
+    const title = text("div");
+    title.append(text("h3", loan.loanId));
+    const statusLabel = loan.status === "Approved" ? "Confirmed"
+      : loan.status === "Rejected" ? "Declined"
+      : loan.status;
+    title.append(text("span", statusLabel, `loan-status status-${loan.status.toLowerCase()}`));
+    heading.append(title);
+    if (["Approved", "Overdue"].includes(loan.status)) heading.append(countdownTimer(loan));
+    item.append(heading);
     item.append(text("p", `Principal ${money(loan.principal)} · ${loan.termWeeks} weeks at ${loan.ratePercent}% · Total ${money(loan.totalDue)}`));
     if (loan.status === "Pending") {
       item.append(text("p", "Awaiting approval; the repayment countdown has not started."));
     } else if (loan.status === "Rejected") {
-      item.append(text("p", "Application rejected."));
+      item.append(text("p", "Application declined. You may submit a new application when ready."));
+    } else if (loan.status === "Paid") {
+      item.append(text("p", `Paid in full: ${money(loan.amountPaid)}.`));
     } else {
       item.append(text("p", `Paid ${money(loan.amountPaid)} · Outstanding ${money(loan.balance)}`));
-      if (loan.status !== "Paid") {
-        const timer = text("p", countdown(loan.dueAt));
-        timer.dataset.dueAt = loan.dueAt;
-        item.append(timer);
-      }
     }
     return item;
   }
@@ -193,13 +309,16 @@
       return;
     }
     const groups = [
-      ["Applied and outstanding", state.loans.filter((loan) => !["Paid", "Rejected"].includes(loan.status))],
-      ["History", state.loans.filter((loan) => ["Paid", "Rejected"].includes(loan.status))]
+      ["Confirmed and outstanding", state.loans.filter((loan) => ["Approved", "Overdue"].includes(loan.status))],
+      ["Awaiting decision", state.loans.filter((loan) => loan.status === "Pending")],
+      ["Completed and declined", state.loans.filter((loan) => ["Paid", "Rejected"].includes(loan.status))]
     ];
     groups.forEach(([label, loans]) => {
       container.append(text("h3", label));
       if (!loans.length) container.append(text("p", "None."));
-      loans.forEach((loan) => container.append(makeLoan(loan)));
+      const cards = text("div", "", "loan-list");
+      loans.forEach((loan) => cards.append(makeLoan(loan)));
+      container.append(cards);
     });
   }
 
@@ -259,7 +378,7 @@
     }
   }
 
-  if ($("applicationForm").dataset.workflowVersion !== "3") {
+  if ($("applicationForm").dataset.workflowVersion !== "4") {
     $("applicationForm").querySelector('button[type="submit"]').disabled = true;
     showMessage("The application page is out of date. Reload it before applying.");
     return;
@@ -275,26 +394,46 @@
       if (!state.identity) throw new Error("ACCOUNT_UNAVAILABLE");
       const data = Object.fromEntries(new FormData(form).entries());
       delete data.confirmTerms;
+      delete data.collateralPhotos;
+      const collateralName = data.collateralName;
+      const collateralType = data.collateralType;
+      const collateralValue = Number(data.collateralValue);
+      delete data.collateralName;
+      delete data.collateralType;
+      delete data.collateralValue;
       Object.keys(data).forEach((key) => { data[key] = data[key].trim(); });
       data.principal = Number(data.principal);
       data.termWeeks = Number(data.termWeeks);
-      const fingerprint = JSON.stringify({ data, account: state.session.user.id });
+      data.collateral = { name: collateralName.trim(), type: collateralType.trim(), estimatedValue: collateralValue, photos: [] };
+      const files = selectedCollateralFiles();
+      validateCollateralFiles(files);
+      const fileFingerprint = files.map((file) => ({ name: file.name, type: file.type, size: file.size, modified: file.lastModified }));
+      const fingerprint = JSON.stringify({ data, files: fileFingerprint, account: state.session.user.id });
       if (state.application && state.application.fingerprint !== fingerprint) throw new Error("PENDING_APPLICATION");
       if (!state.application) {
         if (!crypto.randomUUID) throw new Error("CRYPTO_UNAVAILABLE");
-        state.application = { fingerprint, requestId: crypto.randomUUID() };
+        const requestId = crypto.randomUUID();
+        $("collateralUploadStatus").textContent = "Uploading collateral photos…";
+        $("collateralUploadStatus").hidden = false;
+        const photos = await uploadCollateral(files, requestId);
+        state.application = { fingerprint, requestId, photos };
       }
+      data.collateral.photos = state.application.photos;
       let result;
       try {
-        result = await api("applyAuthenticated", { ...data, requestId: state.application.requestId, workflowVersion: 3 });
+        result = await api("applyAuthenticated", { ...data, requestId: state.application.requestId, workflowVersion: 4 });
       } catch (error) {
-        if (["INVALID_INPUT", "STUDENT_EXISTS", "PROFILE_MISMATCH", "REQUEST_CONFLICT", "CLIENT_UPDATE_REQUIRED"].includes(error.message)) state.application = null;
+        if (["INVALID_INPUT", "STUDENT_EXISTS", "PROFILE_MISMATCH", "REQUEST_CONFLICT", "CLIENT_UPDATE_REQUIRED"].includes(error.message)) {
+          await removePendingUploads();
+          state.application = null;
+        }
         if (error.message === "NETWORK_ERROR" || error instanceof TypeError || error instanceof SyntaxError || error.message === "INTERNAL_ERROR") throw new Error("UNCERTAIN_APPLICATION");
         throw error;
       }
       if (generation !== state.generation) return;
       state.application = null;
       form.reset();
+      renderSelectedPhotos();
       updateApplicationPreview();
       const container = $("applicationResult");
       container.replaceChildren(
@@ -304,9 +443,11 @@
           : "Awaiting confirmation. The repayment countdown has not started.")
       );
       if (result.status === "Approved") {
-        const timer = text("p", countdown(result.dueAt));
-        timer.dataset.dueAt = result.dueAt;
-        container.append(timer);
+        container.append(countdownTimer({
+          status: result.status,
+          dueAt: result.dueAt,
+          approvedAt: result.approvedAt || new Date().toISOString()
+        }));
       }
       container.hidden = false;
       if (state.session) {
@@ -333,9 +474,27 @@
   errors.AUTH_LOADING = "Your account is still loading. Please wait before applying.";
   $("applicationForm").addEventListener("input", updateApplicationPreview);
   $("applicationForm").addEventListener("change", updateApplicationPreview);
+  $("collateralPhotos").addEventListener("change", () => {
+    renderSelectedPhotos();
+    try {
+      validateCollateralFiles(selectedCollateralFiles());
+      $("collateralUploadStatus").hidden = true;
+    } catch (error) {
+      $("collateralUploadStatus").textContent = errorMessage(error);
+      $("collateralUploadStatus").hidden = false;
+    }
+  });
   setInterval(() => {
-    document.querySelectorAll("[data-due-at]").forEach((element) => { element.textContent = countdown(element.dataset.dueAt); });
+    document.querySelectorAll("[data-due-at]").forEach((element) => {
+      if (element.classList.contains("countdown-ring")) updateCountdownTimer(element);
+      else element.textContent = countdown(element.dataset.dueAt);
+    });
   }, 1000);
+  $("whatsappToggle").addEventListener("click", () => {
+    const open = $("whatsappToggle").getAttribute("aria-expanded") !== "true";
+    $("whatsappToggle").setAttribute("aria-expanded", String(open));
+    $("whatsappChoices").hidden = !open;
+  });
 
   if (!backendUrl() || !APP_CONFIG.supabaseUrl || !APP_CONFIG.supabasePublishableKey) {
     showConnectionStatus("The account connection has not been configured.");

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#122b27" />
   <title>Student loans | JACFRAMES</title>
-  <link rel="stylesheet" href="css/connected.css?v=6" />
+  <link rel="stylesheet" href="css/connected.css?v=8" />
 </head>
 <body>
   <header class="site-header">
@@ -26,7 +26,7 @@
 
     <div class="application-layout">
       <aside class="intro">
-        <p class="eyebrow"><span class="eyebrow-line"></span> STUDENT LOANS <span class="eyebrow-dot">/</span> ZAMBIA</p>
+        <p class="eyebrow"><span class="eyebrow-line"></span> COLLATERAL-BASED STUDENT LOANS <span class="eyebrow-dot">/</span> ZAMBIA</p>
         <h1>A little clarity<br /><em>goes a long way.</em></h1>
         <p class="intro-copy">A straightforward way to see your loan terms and make an application. Start with the details, and know what is due before you submit.</p>
         <a class="intro-cta" href="#applicationSection">Start your application <span aria-hidden="true">↗</span></a>
@@ -44,44 +44,60 @@
         <p class="application-notice"><strong>Before you apply:</strong> Your application will be reviewed. The repayment countdown begins when it is confirmed. Submitting does not transfer money.</p>
         <p id="connectionStatus" role="status" hidden></p>
         <p id="message" role="alert" hidden></p>
-        <form id="applicationForm" class="application-form" data-workflow-version="3">
+        <form id="applicationForm" class="application-form" data-workflow-version="4">
           <fieldset id="applicationFields" class="application-fields" disabled>
-          <div class="form-heading"><span>01</span><div><h3>Personal details</h3><p>Tell us a little about yourself.</p></div></div>
-          <label>Full Name<input name="fullName" maxlength="200" placeholder="e.g. Mutale Banda" autocomplete="name" required /></label>
-          <label>Contact Email (not verified)<input name="googleEmail" type="email" maxlength="254" placeholder="e.g. student@example.com" autocomplete="email" required /></label>
-          <div class="application-row two-columns">
-            <label>Student Number<input name="studentNumber" maxlength="100" placeholder="e.g. 202304192" required /></label>
-            <label>Phone Number<input name="phone" type="tel" maxlength="50" placeholder="e.g. 0977000111" autocomplete="tel" required /></label>
-          </div>
-          <div class="application-row three-columns">
-            <label>Room / Hostel<input name="roomNumber" maxlength="100" placeholder="e.g. B4-12" required /></label>
-            <label>Sponsorship
-              <select name="sponsorshipStatus"><option>HELSB</option><option>Self-Sponsored</option><option>Other</option></select>
+          <div class="application-column collateral-column">
+            <div class="form-heading"><span>03</span><div><h3>Collateral details</h3><p>Add the item and one to three clear photos.</p></div></div>
+            <label>Collateral name<input name="collateralName" type="text" maxlength="100" placeholder="e.g. Laptop" required /></label>
+            <div class="application-row">
+              <label>Collateral type<input name="collateralType" type="text" maxlength="100" placeholder="e.g. Electronics" required /></label>
+              <label>Estimated value (ZMW)<input name="collateralValue" type="number" min="0.01" max="100000000" step="0.01" placeholder="e.g. 2000" required /></label>
+            </div>
+            <label class="photo-upload">Photos of your collateral
+              <input id="collateralPhotos" name="collateralPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple required aria-describedby="collateralUploadHelp" />
             </label>
-            <label>Year of Study
-              <select name="yearOfStudy"><option>Year 1</option><option>Year 2</option><option>Year 3</option><option>Year 4</option><option>Year 5</option></select>
-            </label>
+            <p id="collateralUploadHelp" class="preview-note">Select 1–3 JPEG, PNG, or WebP images, up to 2 MB each. Images are stored privately with your application.</p>
+            <p id="collateralUploadStatus" class="upload-status" role="status" aria-live="polite" hidden></p>
+            <ul id="collateralUploadList" class="upload-list" aria-live="polite"></ul>
           </div>
-          <div class="form-heading terms-heading"><span>02</span><div><h3>Loan details</h3><p>Choose an amount and duration.</p></div></div>
-          <div class="application-row three-columns">
-            <label>Principal (ZMW)<input name="principal" type="number" min="0.01" max="100000000" step="0.01" placeholder="1000" required /></label>
-            <label>Duration (Weeks)
-              <select name="termWeeks">
-                <option value="1">1 Week (12%)</option>
-                <option value="2" selected>2 Weeks (25%)</option>
-                <option value="3">3 Weeks (30%)</option>
-                <option value="4">4 Weeks (40%)</option>
-              </select>
-            </label>
-            <label>Start Date<input type="text" value="On confirmation" readonly /></label>
-          </div>
-          <div id="applicationPreview" class="application-preview" aria-live="polite">
-            <div class="preview-heading"><span>YOUR LOAN SUMMARY</span><span class="preview-currency">ZMW</span></div>
-            <div class="preview-row"><span>Flat interest rate</span><strong id="previewRate">25%</strong></div>
-            <div class="preview-row"><span>Interest charge</span><strong id="previewInterest">K0.00</strong></div>
-            <div class="preview-row"><span>Due date</span><strong id="previewDueDate">Set on confirmation</strong></div>
-            <div class="preview-row preview-total"><span>Total payable</span><strong id="previewTotal">K0.00</strong></div>
-            <p class="preview-note">This estimate and the displayed loan balance do not include late charges.</p>
+          <div class="application-column loan-details-column">
+            <div class="form-heading"><span>01</span><div><h3>Personal details</h3><p>Tell us a little about yourself.</p></div></div>
+            <label>Full Name<input name="fullName" maxlength="200" placeholder="e.g. Mutale Banda" autocomplete="name" required /></label>
+            <label>Contact Email (not verified)<input name="googleEmail" type="email" maxlength="254" placeholder="e.g. student@example.com" autocomplete="email" required /></label>
+            <div class="application-row two-columns">
+              <label>Student Number<input name="studentNumber" maxlength="100" placeholder="e.g. 202304192" required /></label>
+              <label>Phone Number<input name="phone" type="tel" maxlength="50" placeholder="e.g. 0977000111" autocomplete="tel" required /></label>
+            </div>
+            <div class="application-row two-columns">
+              <label>Room / Hostel<input name="roomNumber" maxlength="100" placeholder="e.g. B4-12" required /></label>
+              <label>Sponsorship
+                <select name="sponsorshipStatus"><option>HELSB</option><option>Self-Sponsored</option><option>Other</option></select>
+              </label>
+              <label>Year of Study
+                <select name="yearOfStudy"><option>Year 1</option><option>Year 2</option><option>Year 3</option><option>Year 4</option><option>Year 5</option></select>
+              </label>
+            </div>
+            <div class="form-heading terms-heading"><span>02</span><div><h3>Loan details</h3><p>Choose an amount and duration.</p></div></div>
+            <div class="application-row two-columns">
+              <label>Principal (ZMW)<input name="principal" type="number" min="0.01" max="100000000" step="0.01" placeholder="1000" required /></label>
+              <label>Duration (Weeks)
+                <select name="termWeeks">
+                  <option value="1">1 Week (12%)</option>
+                  <option value="2" selected>2 Weeks (25%)</option>
+                  <option value="3">3 Weeks (30%)</option>
+                  <option value="4">4 Weeks (40%)</option>
+                </select>
+              </label>
+              <label>Start Date<input type="text" value="On confirmation" readonly /></label>
+            </div>
+            <div id="applicationPreview" class="application-preview" aria-live="polite">
+              <div class="preview-heading"><span>YOUR LOAN SUMMARY</span><span class="preview-currency">ZMW</span></div>
+              <div class="preview-row"><span>Flat interest rate</span><strong id="previewRate">25%</strong></div>
+              <div class="preview-row"><span>Interest charge</span><strong id="previewInterest">K0.00</strong></div>
+              <div class="preview-row"><span>Due date</span><strong id="previewDueDate">Set on confirmation</strong></div>
+              <div class="preview-row preview-total"><span>Total payable</span><strong id="previewTotal">K0.00</strong></div>
+              <p class="preview-note">This estimate and the displayed loan balance do not include late charges.</p>
+            </div>
           </div>
           <details class="loan-terms" id="loanTerms">
             <summary>Read the draft terms and conditions</summary>
@@ -130,12 +146,25 @@
     </section>
 
   </main>
+  <div class="whatsapp-widget" aria-label="Contact JACFRAMES on WhatsApp">
+    <div id="whatsappChoices" class="whatsapp-choices" hidden>
+      <a href="https://wa.me/260571542402" target="_blank" rel="noopener noreferrer">
+        <span>Payment support</span><strong>057 154 2402</strong>
+      </a>
+      <a href="https://wa.me/260772137674" target="_blank" rel="noopener noreferrer">
+        <span>Loan enquiries</span><strong>077 213 7674</strong>
+      </a>
+    </div>
+    <button id="whatsappToggle" class="whatsapp-toggle" type="button" aria-expanded="false" aria-controls="whatsappChoices">
+      <span aria-hidden="true">WA</span><span class="sr-only">Choose a WhatsApp contact</span>
+    </button>
+  </div>
   <footer class="site-footer">
     <span>JACFRAMES <span>INNOVATION &amp; TECH</span></span>
     <span>Student loan application <span class="footer-divider">/</span> Test environment</span>
   </footer>
   <script src="js/config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
-  <script src="js/connected.js?v=6"></script>
+  <script src="js/connected.js?v=8"></script>
 </body>
 </html>
