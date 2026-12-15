@@ -444,7 +444,7 @@
       try {
         result = await api("applyAuthenticated", { ...data, requestId: state.application.requestId, workflowVersion: 4 });
       } catch (error) {
-        if (["INVALID_INPUT", "STUDENT_EXISTS", "PROFILE_MISMATCH", "REQUEST_CONFLICT", "CLIENT_UPDATE_REQUIRED"].includes(error.message)) {
+        if (["INVALID_INPUT", "STUDENT_EXISTS", "PROFILE_MISMATCH", "REQUEST_CONFLICT", "CLIENT_UPDATE_REQUIRED", "ACTIVE_LOAN"].includes(error.message)) {
           await removePendingUploads();
           state.application = null;
         }
