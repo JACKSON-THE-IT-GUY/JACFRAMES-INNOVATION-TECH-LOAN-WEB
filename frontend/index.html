@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JACFRAMES INNOVATION & TECH</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen">
+  <header class="bg-slate-900 text-white border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight">JACFRAMES INNOVATION & TECH</h1>
+        <p class="text-xs text-slate-400">1-4 Week Tiers (12%, 25%, 30%, 40%) | Local Preview Mode (ZMW)</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="connected.html" class="px-3 py-1.5 text-xs font-medium rounded bg-blue-700 hover:bg-blue-800">
+          Connected account
+        </a>
+        <span id="modeBadge" class="px-2.5 py-1 text-xs font-medium rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
+          Local Demo Data
+        </span>
+        <button id="exportCsvBtn" type="button" class="px-3 py-1.5 text-xs font-medium rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">
+          Export CSV
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+    <p class="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      Demo only: records stay in this browser. Sign-in, loan approvals, and the spreadsheet connection are not available yet. Do not enter real borrower information.
+    </p>
+    <!-- Summary Metrics -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <p class="text-xs font-medium text-slate-500 uppercase">Principal Disbursed</p>
+        <p id="statPrincipal" class="text-2xl font-bold text-slate-900 mt-1">K0.00</p>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <p class="text-xs font-medium text-slate-500 uppercase">Total Expected (Principal + Interest)</p>
+        <p id="statExpected" class="text-2xl font-bold text-slate-900 mt-1">K0.00</p>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <p class="text-xs font-medium text-slate-500 uppercase">Collected Repayments</p>
+        <p id="statCollected" class="text-2xl font-bold text-emerald-700 mt-1">K0.00</p>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <p class="text-xs font-medium text-slate-500 uppercase">Outstanding Balance</p>
+        <p id="statOutstanding" class="text-2xl font-bold text-blue-700 mt-1">K0.00</p>
+      </div>
+    </section>
+
+    <!-- Main Split Layout -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Origination Form -->
+      <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <h2 class="text-base font-semibold text-slate-900 mb-4">New Student Loan Entry</h2>
+
+        <form id="loanForm" class="space-y-4">
+          <div>
+            <label for="fullName" class="block text-xs font-medium text-slate-700 mb-1">Full Name</label>
+            <input id="fullName" name="fullName" type="text" required placeholder="e.g. Jackson  Nsonga"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="studentNumber" class="block text-xs font-medium text-slate-700 mb-1">Student Number</label>
+              <input id="studentNumber" name="studentNumber" type="text" required placeholder="e.g. 231257.."
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            </div>
+            <div>
+              <label for="phone" class="block text-xs font-medium text-slate-700 mb-1">Phone Number</label>
+              <input id="phone" name="phone" type="tel" required placeholder="e.g. 0971..."
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="roomNumber" class="block text-xs font-medium text-slate-700 mb-1">Room / Hostel</label>
+              <input id="roomNumber" name="roomNumber" type="text" required placeholder="e.g. L128/BH(streat)"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            </div>
+            <div>
+              <label for="sponsorshipStatus" class="block text-xs font-medium text-slate-700 mb-1">Sponsorship</label>
+              <select id="sponsorshipStatus" name="sponsorshipStatus"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">
+                <option value="HELSB">HELSB</option>
+                <option value="Self-Sponsored">Self-Sponsored</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label for="yearOfStudy" class="block text-xs font-medium text-slate-700 mb-1">Year of Study</label>
+              <select id="yearOfStudy" name="yearOfStudy"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">
+                <option value="Year 1">Year 1</option>
+                <option value="Year 2">Year 2</option>
+                <option value="Year 3">Year 3</option>
+                <option value="Year 4">Year 4</option>
+                <option value="Year 5">Year 5</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="principal" class="block text-xs font-medium text-slate-700 mb-1">Principal (ZMW)</label>
+              <input id="principal" name="principal" type="number" step="0.01" min="1" required placeholder="1000"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            </div>
+            <div>
+              <label for="termWeeks" class="block text-xs font-medium text-slate-700 mb-1">Duration (Weeks)</label>
+              <select id="termWeeks" name="termWeeks"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">
+                <option value="1">1 Week (12%)</option>
+                <option value="2" selected>2 Weeks (25%)</option>
+                <option value="3">3 Weeks (30%)</option>
+                <option value="4">4 Weeks (40%)</option>
+              </select>
+            </div>
+            <div>
+              <label for="disbursementDate" class="block text-xs font-medium text-slate-700 mb-1">Start Date</label>
+              <input id="disbursementDate" name="disbursementDate" type="date" required
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            </div>
+          </div>
+
+          <!-- Live Calculation Box -->
+          <div class="rounded-lg bg-slate-50 border border-slate-200 p-3.5 space-y-1.5 text-sm">
+            <div class="flex justify-between">
+              <span class="text-slate-600">Flat Interest Rate:</span>
+              <span id="previewRate" class="font-semibold text-slate-900">25%</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">Interest Charge:</span>
+              <span id="previewInterest" class="font-semibold text-slate-900">K0.00</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">Total Payable:</span>
+              <span id="previewTotal" class="font-bold text-blue-700">K0.00</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">Due Date:</span>
+              <span id="previewDueDate" class="font-medium text-slate-800">-</span>
+            </div>
+          </div>
+
+          <button type="submit"
+            class="w-full py-2.5 px-4 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold transition">
+            Save Loan Record
+          </button>
+        </form>
+      </div>
+
+      <!-- Ledger Table -->
+      <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 class="text-base font-semibold text-slate-900">Active Loan Ledger</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="searchInput" type="search" placeholder="Search name, student #, room..."
+              class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            <select id="statusFilter"
+              class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">
+              <option value="ALL">All Statuses</option>
+              <option value="Active">Active</option>
+              <option value="Overdue">Overdue</option>
+              <option value="Paid">Paid</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs uppercase text-slate-500">
+                <th class="py-2.5 pr-3">Student</th>
+                <th class="py-2.5 px-3">Term & Rate</th>
+                <th class="py-2.5 px-3">Total Due</th>
+                <th class="py-2.5 px-3">Balance</th>
+                <th class="py-2.5 px-3">Status</th>
+                <th class="py-2.5 pl-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="loanTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <h2 class="text-base font-semibold text-slate-900">Student Loan History (Demo)</h2>
+        <label for="borrowerHistorySelect" class="sr-only">Select student</label>
+        <select id="borrowerHistorySelect"
+          class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">
+          <option value="">Select a student</option>
+        </select>
+      </div>
+      <div id="borrowerHistoryContent"></div>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/calculator.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

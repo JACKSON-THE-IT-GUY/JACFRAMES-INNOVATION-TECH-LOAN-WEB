@@ -1,0 +1,14 @@
+{
+  "name": "weekly-loan-apps-script",
+  "private": true,
+  "scripts": {
+    "build": "node build.js",
+    "test": "npm run build && node --test test/*.test.js"
+  },
+  "dependencies": {
+    "node-forge": "^1.4.4"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
